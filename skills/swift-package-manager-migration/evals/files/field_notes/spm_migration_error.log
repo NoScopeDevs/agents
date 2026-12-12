@@ -1,0 +1,13 @@
+$ flutter config --enable-swift-package-manager
+Setting "enable-swift-package-manager" value to "true".
+
+You may need to restart any open editors for them to read new settings.
+
+$ flutter run -d "iPhone 16"
+Launching lib/main.dart on iPhone 16 in debug mode...
+Adding Swift Package Manager integration...
+An error occurred when adding Swift Package Manager integration:
+  Exception: Unable to find parsed PBXTargetDependency section for Runner target.
+
+Swift Package Manager is currently an experimental feature.
+Error launching application on iPhone 16.

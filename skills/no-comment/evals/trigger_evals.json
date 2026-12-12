@@ -1,0 +1,82 @@
+[
+  {
+    "query": "can you strip the useless comments out of packages/payments? half of them just say what the next line does",
+    "should_trigger": true
+  },
+  {
+    "query": "audit the comments in lib/src/sync/ and tell me which ones are actually worth keeping, don't touch anything yet",
+    "should_trigger": true
+  },
+  {
+    "query": "this codebase is full of `// increment i` and `// return the result` stuff. clean it up",
+    "should_trigger": true
+  },
+  {
+    "query": "make the code in apps/backend speak for itself, there's a paragraph of prose above every function and most of it is out of date",
+    "should_trigger": true
+  },
+  {
+    "query": "there are like 40 TODOs from 2021 scattered around the repo. go through them, kill the ones that are already done and turn the real ones into github issues",
+    "should_trigger": true
+  },
+  {
+    "query": "we rewrote src/scheduler.ts last month, can you explain which of the comments in it are lying now?",
+    "should_trigger": true
+  },
+  {
+    "query": "go through the python service and delete comments that just restate the code, but don't lose any of the why behind the weird bits",
+    "should_trigger": true
+  },
+  {
+    "query": "our architecture decisions are buried in comments all over the go services. pull them out into ADRs and get them out of the code",
+    "should_trigger": true
+  },
+  {
+    "query": "I inherited this Kotlin app and every file is like 40% comments. which ones can I safely delete?",
+    "should_trigger": true
+  },
+  {
+    "query": "clean up the comments in this repo and then add something to CI so they don't creep back in",
+    "should_trigger": true
+  },
+  {
+    "query": "add dartdoc to every public class and method in packages/auth_client, very_good_analysis keeps complaining about public_member_api_docs",
+    "should_trigger": false
+  },
+  {
+    "query": "write doc comments for the new PaymentsRepository API so it reads nicely on pub.dev",
+    "should_trigger": false
+  },
+  {
+    "query": "fix the analyzer warnings in lib/, there are about 30 of them after the upgrade",
+    "should_trigger": false
+  },
+  {
+    "query": "remove the dead code in packages/legacy: unused classes, private functions nobody calls, that kind of thing",
+    "should_trigger": false
+  },
+  {
+    "query": "turn on the document_ignores lint in our analysis_options.yaml and make it an error instead of an info",
+    "should_trigger": false
+  },
+  {
+    "query": "reviewer on my PR says the retry logic in sync_service.dart is hard to follow and wants comments explaining it. can you add them?",
+    "should_trigger": false
+  },
+  {
+    "query": "write an ADR for our decision to move from Provider to Bloc, we have a docs/adr folder already",
+    "should_trigger": false
+  },
+  {
+    "query": "set up a GitHub Actions job that runs dart format and dart analyze on every PR",
+    "should_trigger": false
+  },
+  {
+    "query": "explain what the regex in lib/src/parser.dart does, piece by piece",
+    "should_trigger": false
+  },
+  {
+    "query": "add // ignore comments for all the deprecated_member_use warnings in the app so CI goes green while we migrate",
+    "should_trigger": false
+  }
+]

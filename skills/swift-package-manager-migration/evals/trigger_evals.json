@@ -1,0 +1,82 @@
+[
+  {
+    "query": "pub.dev says my plugin haptic_pulse doesn't support Swift Package Manager and it's dinging my score. it's plain swift, ios/Classes/*.swift plus ios/haptic_pulse.podspec. what do i actually have to change?",
+    "should_trigger": true
+  },
+  {
+    "query": "we just bumped apps/driver_app to flutter 3.41 and i'd love to stop dealing with cocoapods on the iOS side. how do i switch the app over to SPM?",
+    "should_trigger": true
+  },
+  {
+    "query": "after turning on swift package manager Xcode shows `Target Integrity: The package product 'firebase_core_ios' requires minimum platform version 15.0` on Runner. flutter app, what's the fix?",
+    "should_trigger": true
+  },
+  {
+    "query": "opened packages/camera_kit/ios/camera_kit/Package.swift in Xcode to poke at it and it just says no such module 'FlutterFramework'. did I mess up the package?",
+    "should_trigger": true
+  },
+  {
+    "query": "our flutter plugin in packages/ble_bridge has its objc code in darwin/Classes with a bunch of public headers. need it to work with SPM but older apps still pull it through cocoapods, so the podspec can't go away",
+    "should_trigger": true
+  },
+  {
+    "query": "in my flutter plugin's Package.swift should the library be called audio_waveform or audio-waveform? the example app can't resolve the product",
+    "should_trigger": true
+  },
+  {
+    "query": "flutter run prints `Adding Swift Package Manager integration...` and then throws an exception about the PBXProject. how do I hook FlutterGeneratedPluginSwiftPackage into Runner by hand?",
+    "should_trigger": true
+  },
+  {
+    "query": "SPM is breaking the iOS build for our flutter app on CI. how do I turn it off for just this one project without making everyone change their global flutter config?",
+    "should_trigger": true
+  },
+  {
+    "query": "migrated my flutter plugin to swift package manager last week and now Bundle.module crashes at runtime when it loads the bundled sound file. cocoapods builds of the same plugin are fine",
+    "should_trigger": true
+  },
+  {
+    "query": "moved the sources of my flutter plugin into ios/pdf_thumbs/Sources/pdf_thumbs for SPM and now `pod lib lint` says no source files found. podspec still says Classes/**/*",
+    "should_trigger": true
+  },
+  {
+    "query": "add Alamofire through Xcode's Package Dependencies to our native SwiftUI app in ios/WeatherNow (no flutter anywhere)",
+    "should_trigger": false
+  },
+  {
+    "query": "pod install in my flutter app fails with `CocoaPods could not find compatible versions for pod \"Firebase/Auth\"` after bumping firebase_auth. how do i get past it?",
+    "should_trigger": false
+  },
+  {
+    "query": "replace the hand-written MethodChannel in packages/secure_storage with Pigeon and generate the swift and kotlin sides",
+    "should_trigger": false
+  },
+  {
+    "query": "set `platform :ios, '15.0'` in my flutter app's ios/Podfile and add a post_install hook that forces IPHONEOS_DEPLOYMENT_TARGET on every pod",
+    "should_trigger": false
+  },
+  {
+    "query": "i'm writing a pure swift library for a Vapor server (no flutter) and want to split it into two products in Package.swift, one for the client and one for the models",
+    "should_trigger": false
+  },
+  {
+    "query": "how do i get my open-source swift package listed on the Swift Package Index? it's a standalone iOS networking lib",
+    "should_trigger": false
+  },
+  {
+    "query": "our React Native app still uses CocoaPods for its native modules, can we move ios/ to Swift Package Manager?",
+    "should_trigger": false
+  },
+  {
+    "query": "migrate the android side of my flutter plugin from build.gradle groovy to build.gradle.kts",
+    "should_trigger": false
+  },
+  {
+    "query": "replace Carthage with SPM in our native macOS menu bar app, the Cartfile only has Sparkle and KeychainAccess",
+    "should_trigger": false
+  },
+  {
+    "query": "flutter build ipa fails with `Signing for \"Runner\" requires a development team`. fix the signing settings in ios/Runner.xcodeproj",
+    "should_trigger": false
+  }
+]

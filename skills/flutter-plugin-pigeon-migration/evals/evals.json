@@ -1,0 +1,60 @@
+{
+  "skill_name": "flutter-plugin-pigeon-migration",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "battery_meter is our little internal plugin (Android in Kotlin, iOS in Swift) and the hand-written MethodChannel is getting painful: every time someone adds a method they forget to update one side's string switch or map keys. Move the whole thing to Pigeon: getBatteryLevel, getBatteryInfo, setLowPowerThreshold and measureDrain. Apps already depend on the BatteryMeter class, BatteryInfo and BatteryState, so the public Dart API has to stay exactly as it is. Error codes like UNAVAILABLE and INVALID_ARGUMENT should still reach Dart as PlatformException. I don't have Flutter on this machine, so write the code and tell me what to run to generate.",
+      "expected_output": "Audits the four methods, then adds pigeon as a dev dependency and writes pigeons/messages.dart containing only declarations: it imports nothing from lib/, redeclares the battery state enum and a data class for the info, and sets dartOut under lib/src/, kotlinOut under android/src/main/kotlin/dev/example/battery_meter/ with KotlinOptions(package: 'dev.example.battery_meter'), and swiftOut under ios/Classes/. measureDrain is async, and each native implementation matches its annotation: with @async, a Kotlin suspend fun and a Swift async throws method; with @asyncCallback, a Result callback and a completion handler. Kotlin implements the generated HostApi with Long for Dart ints, throws FlutterError for errors, registers with the generated setUp in onAttachedToEngine and passes null to setUp in onDetachedFromEngine. Swift registers through the generated <Api>Setup.setUp, unregisters with setUp(..., api: nil) in detachFromEngine(for:), and throws PigeonError, not FlutterError. BatteryMeter keeps its signatures and maps generated types to BatteryInfo/BatteryState, and the barrel does not export messages.g.dart. The MethodChannel, its channel-name constant, the call.method switches and the native Map encoding/decoding are deleted. The response gives `dart run pigeon --input pigeons/messages.dart` and says to commit the generated files.",
+      "files": [
+        "evals/files/battery_meter"
+      ],
+      "expectations": [
+        "pigeons/messages.dart exists, imports only package:pigeon (nothing from lib/ or package:battery_meter), and declares its own enum for the battery state instead of importing BatteryState",
+        "The @ConfigurePigeon options set dartOut under lib/src/, kotlinOut under android/src/main/kotlin/dev/example/battery_meter/ with a KotlinOptions package of dev.example.battery_meter, and swiftOut under ios/Classes/",
+        "measureDrain is declared async in the definition (@async or @asyncCallback) and each native implementation matches the annotation: @async means a Kotlin suspend fun and a Swift async throws method; @asyncCallback means a Kotlin Result callback and a Swift completion handler. @async implemented with callbacks fails",
+        "The Swift implementation reports errors by throwing PigeonError; no FlutterError is created or thrown in the migrated Swift code",
+        "The Kotlin implementation uses Long (not Int) for Dart int parameters and return values, registers with the generated <Api>.setUp(binaryMessenger, impl) in onAttachedToEngine, and calls setUp(binaryMessenger, null) in onDetachedFromEngine",
+        "lib/battery_meter.dart does not export messages.g.dart, and the public BatteryMeter methods still take and return int, Duration, BatteryInfo and double, with no generated type in their signatures",
+        "The Dart MethodChannel and its channel-name constant, and the native call.method switches / setMethodCallHandler / addMethodCallDelegate code, are removed, and the response gives the dart run pigeon --input <definition file> command",
+        "The iOS plugin unregisters on detach by calling the generated `<Api>Setup.setUp(binaryMessenger: ..., api: nil)` in `detachFromEngine(for:)`"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Last sprint we moved step_counter's method calls (isAvailable, getStepsToday) to Pigeon, but the live step stream is still a hand-written EventChannel on 'dev.example/step_counter/steps' that sends maps like {type: steps, count: n} or {type: error, message: ...}. Please move the stream onto Pigeon too so the event payloads are typed. The plugin ships on Android, iOS and Windows. StepCounter.stepCounts has to stay a Stream<int> with sensor failures as stream errors, people use it everywhere. (The .g files are stripped from this snapshot, so just update the definition and the code; I'll regenerate.)",
+      "expected_output": "Adds an @EventChannelApi abstract class to a Pigeon definition file under pigeons/ (the existing messages.dart or a separate one limited to Dart, Kotlin and Swift outputs) with a method returning an empty sealed parent class, with a steps event (count) and an error event (message) extending it. Does not model the stream with @FlutterApi. On Dart, stepCounts listens to the generated top-level stream function named after the method and switches over the sealed subclasses, mapping the error event to a stream error, while the public signature stays Stream<int> and generated event classes are not exported. Kotlin and Swift subclass the generated <Method>StreamHandler, push events through PigeonEventSink, and register through <Method>StreamHandler.register; Kotlin keeps the channel register() returns and clears its handler on detach, and a separate event definition file sets includeErrorClass: false so no duplicate error class is generated; their hand-written EventChannel/FlutterEventChannel code is removed. Because @EventChannelApi only works with the Swift, Kotlin and Dart generators, the Windows C++ EventChannel stays hand-written and Dart keeps the hand-written EventChannel path for Windows; the response explains why.",
+      "files": [
+        "evals/files/step_counter"
+      ],
+      "expectations": [
+        "A Pigeon definition file under pigeons/ declares an @EventChannelApi() abstract class whose method returns a sealed parent class, with a steps event subclass and an error event subclass extending it",
+        "The stream is not modeled with @FlutterApi: no new @FlutterApi class is added for step events",
+        "In lib/, stepCounts consumes the generated top-level stream function named after the @EventChannelApi method and branches on the event subclasses, and its public type is still Stream<int>",
+        "The Kotlin and Swift stream handlers subclass the generated <Method>StreamHandler, emit through PigeonEventSink, and are registered with the generated <Method>StreamHandler.register call; the hand-written EventChannel / FlutterEventChannel setup is removed from both",
+        "windows/step_counter_plugin.cpp keeps its hand-written flutter::EventChannel on 'dev.example/step_counter/steps', and the Dart side still has a hand-written EventChannel path used on Windows",
+        "The response explains that @EventChannelApi (and sealed event classes) only work with the Kotlin, Swift and Dart generators, which is why Windows keeps the hand-written EventChannel",
+        "The Kotlin plugin stores the channel that the generated `<Method>StreamHandler.register` returns and clears its handler (such as `setStreamHandler(null)`) in onDetachedFromEngine",
+        "The definition that declares the @EventChannelApi sets `includeErrorClass: false` in its Kotlin and Swift options, or lives where no duplicate error class (FlutterError in Kotlin, PigeonError in Swift) is generated into the same package or module"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "audio_player lets apps create as many players as they want; right now each player gets its own MethodChannel named 'dev.example/audio_player/<id>' on Dart, Kotlin and Swift, and native pushes onCompleted / onError back down that same channel. I want this on Pigeon before we add more methods. The iOS and macOS Swift files are basically copy-pasted (only the Flutter import and messenger line differ) and I'd like them to share generated code, but keep ios/ and macos/ as separate folders. Keep the AudioPlayer API (create, load, play, pause, seek, position, dispose, onCompleted, onError) the same for app code. Write the definition and all the native and Dart changes.",
+      "expected_output": "Writes pigeons/messages.dart with a HostApi for creating players and a per-player HostApi (load, play, pause, seek, getPosition, dispose), plus a @FlutterApi for onCompleted and onError. Per-player routing uses messageChannelSuffix with the player id: Dart builds the per-player host API with messageChannelSuffix: id and registers its FlutterApi handler with the same suffix; Kotlin and Swift call setUp with the same suffix and build the generated FlutterApi with it. Per-player methods do not take a player id argument. On dispose, native unregisters by passing null to setUp with the suffix, and Dart clears its FlutterApi handler with setUp(null, messageChannelSuffix: id). swiftOut is a list covering ios/Classes and macos/Classes. Swift calls the FlutterApi with try await and Kotlin calls it from a coroutine scope (and the response tells the user to add kotlinx-coroutines), and Swift errors are thrown as PigeonError. The per-player MethodChannels and string switches are removed.",
+      "files": [
+        "evals/files/audio_player"
+      ],
+      "expectations": [
+        "Each player's channels are separated with messageChannelSuffix set to the player id: the Dart per-player host API is constructed with messageChannelSuffix, and the Kotlin and Swift setUp calls for that API pass the same id as messageChannelSuffix",
+        "The per-player HostApi methods (load, play, pause, seek, getPosition, dispose) do not take a player id parameter for routing",
+        "onCompleted and onError are declared in a @FlutterApi class; Dart registers its handler with the generated <FlutterApi>.setUp using the player's messageChannelSuffix, and native constructs the generated FlutterApi with that suffix instead of calling invokeMethod",
+        "On player dispose, Kotlin and Swift unregister the per-player host API by calling setUp with a null api and the player's suffix",
+        "swiftOut is a list containing both an ios/Classes/ path and a macos/Classes/ path",
+        "The migrated Swift code throws PigeonError (not FlutterError) for the INVALID_URL case",
+        "Native calls into the generated FlutterApi use its async form: Swift uses try await, and Kotlin calls it from a coroutine scope",
+        "On player dispose, Dart clears the FlutterApi handler by calling the generated `<FlutterApi>.setUp(null, messageChannelSuffix: ...)` with the player's id",
+        "If the Kotlin code uses suspend functions or coroutine scopes, the response tells the user to add the kotlinx-coroutines dependency (such as kotlinx-coroutines-android) to the Android build"
+      ]
+    }
+  ]
+}

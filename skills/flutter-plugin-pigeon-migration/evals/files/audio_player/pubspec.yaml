@@ -1,0 +1,27 @@
+name: audio_player
+description: Plays remote audio with any number of independent players.
+version: 0.5.0
+publish_to: none
+
+environment:
+  sdk: ^3.12.0
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: dev.example.audio_player
+        pluginClass: AudioPlayerPlugin
+      ios:
+        pluginClass: AudioPlayerPlugin
+      macos:
+        pluginClass: AudioPlayerPlugin

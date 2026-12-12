@@ -1,0 +1,8 @@
+{
+  "packages": {
+    ".": {
+      "release-type": "dart",
+      "extra-files": ["pubspec.yaml"]
+    }
+  }
+}

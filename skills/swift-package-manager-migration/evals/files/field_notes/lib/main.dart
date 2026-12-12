@@ -1,0 +1,15 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(const FieldNotesApp());
+
+class FieldNotesApp extends StatelessWidget {
+  const FieldNotesApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      title: 'Field Notes',
+      home: Scaffold(body: Center(child: Text('Field Notes'))),
+    );
+  }
+}

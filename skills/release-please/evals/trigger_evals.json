@@ -1,0 +1,82 @@
+[
+  {
+    "query": "my changelog is always out of date and versions are bumped by hand in pubspec.yaml, every release someone forgets something. whats the least painful way to automate this on github for our flutter package?",
+    "should_trigger": true
+  },
+  {
+    "query": "set up release-please for this repo pls",
+    "should_trigger": true
+  },
+  {
+    "query": "We use conventional commits already (feat:, fix:, etc) in acme/payments_sdk. I'd like merging to main to open a PR that bumps the version and writes the changelog, then cut a GitHub release when that PR merges. How do I wire that up?",
+    "should_trigger": true
+  },
+  {
+    "query": "release-please-action ran but no release PR showed up even tho we merged 3 feat commits this week. there's an old PR still labeled autorelease: pending, is that related?",
+    "should_trigger": true
+  },
+  {
+    "query": "how do i get a dart package to publish to pub.dev automatically whenever a new version tag gets created by the release bot? want OIDC, not a stored token",
+    "should_trigger": true
+  },
+  {
+    "query": "monorepo with packages/core and packages/ui (both dart). I want separate release PRs and separate tags like core-v1.2.0 and ui-v0.4.1. what do the config and manifest files look like?",
+    "should_trigger": true
+  },
+  {
+    "query": "can you explain how release PRs work? like who updates .release-please-manifest.json and what happens when i merge it",
+    "should_trigger": true
+  },
+  {
+    "query": "our tag-triggered deploy workflow never fires after the release gets created. the release workflow uses GITHUB_TOKEN. why??",
+    "should_trigger": true
+  },
+  {
+    "query": "I'm tired of writing release notes manually for my-cli-tool. Is there a way to generate the CHANGELOG.md from commit messages and auto bump semver on every merge to main? It's a node project on GitHub.",
+    "should_trigger": true
+  },
+  {
+    "query": "the release pr title should be 'chore(api_client): v2.0.0' instead of the default, where do i change that in the release please config",
+    "should_trigger": true
+  },
+  {
+    "query": "configure semantic-release for our npm library so it publishes to the npm registry on every push to main, we already have a .releaserc started",
+    "should_trigger": false
+  },
+  {
+    "query": "write a CHANGELOG.md entry for 1.4.0 of my package, changes are: added retry logic to HttpClient, fixed null crash in parseDate, dropped dart 2.x support",
+    "should_trigger": false
+  },
+  {
+    "query": "I just need to publish my_utils to pub.dev once from my laptop, never done it before. what's the command and do I need to log in first?",
+    "should_trigger": false
+  },
+  {
+    "query": "how do i delete a git tag i pushed by mistake? tagged v2.1.0 on the wrong commit and its already on origin",
+    "should_trigger": false
+  },
+  {
+    "query": "we use melos for our flutter monorepo, how do I make `melos version` bump all the dependent packages and generate changelogs per package?",
+    "should_trigger": false
+  },
+  {
+    "query": "whats the difference between a lightweight and annotated tag in git, and which one should I use for marking releases",
+    "should_trigger": false
+  },
+  {
+    "query": "Can you review my commit messages on this branch and reword them to follow conventional commits before I open the PR? git log shows stuff like 'wip' and 'fix stuff'",
+    "should_trigger": false
+  },
+  {
+    "query": "bump the version in pubspec.yaml from 0.3.2 to 0.4.0 and update the version constant in lib/src/version.dart to match",
+    "should_trigger": false
+  },
+  {
+    "query": "set up changesets in our pnpm workspace so contributors add a changeset file with each PR",
+    "should_trigger": false
+  },
+  {
+    "query": "our github actions workflow that builds the android apk is failing on the gradle step with 'could not resolve com.android.tools.build:gradle', logs attached",
+    "should_trigger": false
+  }
+]

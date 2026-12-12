@@ -1,0 +1,9 @@
+{
+  "@@locale": "es",
+  "counterAppBarTitle": "Contador",
+  "recordHikeTitle": "Registrar una ruta",
+  "recordHikeIdle": "Pulsa iniciar para empezar el seguimiento",
+  "recordHikeAt": "Estás en {lat}, {lng}",
+  "startHikeButton": "Iniciar",
+  "locationDeniedMessage": "TrailMate necesita tu ubicación para registrar una ruta."
+}

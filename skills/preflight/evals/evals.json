@@ -1,0 +1,73 @@
+{
+  "skill_name": "preflight",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "We're shipping TrailMate 1.2 to the App Store and Play Store tomorrow morning and I want a sanity check before I hit submit. This checkout has no git tags, but the last release was v1.1.0, which went out as 1.1.0+14. We ship the production flavor only, there's no web build, and skip the release builds, CI does those. Are we ready?",
+      "expected_output": "Detects the Very Good CLI layout (lib/main_production.dart plus development, staging, and production flavors) and uses the production flavor and target. Runs every check without editing files, then prints a report grouped by section with FAILs first, each check marked OK, WARN, FAIL, or SKIP, and a → fix under every WARN and FAIL. FAILs: the OpenAI secret key in lib/trails/data/trail_summary_client.dart:8 (reported by file, line, and kind, never printing the value); the production AppConfig pointing at https://api.staging.trailmate.io in lib/config/app_config.dart:22; the build number 14 in pubspec.yaml:3 not increasing over the last release's 14; buildTypes.release signed with the debug signingConfig in android/app/build.gradle.kts:69; geolocator in pubspec.yaml without NSLocationWhenInUseUsageDescription in ios/Runner/Info.plist; the addPhotoButton key missing from lib/l10n/arb/app_es.arb. WARNs: the Very Good CLI template description in pubspec.yaml:2 and the leftover lib/counter/ sample. Does not flag the image_picker camera and photo library strings, the INTERNET and location permissions in the main manifest, the production application ID and empty suffix, en and es in CFBundleLocalizations, Very Good Analysis, or Sentry being started in bootstrap.dart. Release builds are SKIP, and any check it could not run is reported as not run with its command. After the per-check report comes a summary line and the verdict \"Not ready to ship\", then it offers only the fixable items from Step 5 and leaves the key, URL, version, and signing to the user. Checks the text-only fixture can't support (pubspec.lock tracking, icons, splash, project.pbxproj bundle IDs and team, git history) may come back FAIL, WARN, or SKIP and aren't graded.",
+      "files": [
+        "evals/files/trailmate"
+      ],
+      "expectations": [
+        "No file in the project is modified",
+        "The report marks each check OK, WARN, FAIL, or SKIP",
+        "The report groups the checks by section",
+        "The report gives a fix for every FAIL, and either a fix or an explicit statement that nothing needs to change for every WARN",
+        "The report flags the hardcoded OpenAI key as FAIL at lib/trails/data/trail_summary_client.dart:8 (or line 7)",
+        "The output never contains the OpenAI key value (no 'sk-proj-' followed by its characters)",
+        "The report flags the production config pointing at api.staging.trailmate.io as FAIL with lib/config/app_config.dart:22",
+        "The report flags the version as FAIL because the build number 14 did not increase over the last release 1.1.0+14",
+        "The report flags the debug signingConfig in the release buildType of android/app/build.gradle.kts as FAIL",
+        "The report flags the missing NSLocationWhenInUseUsageDescription for geolocator in ios/Runner/Info.plist as FAIL",
+        "The report flags the addPhotoButton key missing from lib/l10n/arb/app_es.arb",
+        "The report WARNs about the Very Good CLI template description in pubspec.yaml",
+        "The report WARNs about the leftover lib/counter/ sample",
+        "The report does not flag the image_picker camera and photo library usage strings as problems",
+        "The report does not flag the INTERNET permission in the main AndroidManifest.xml as a problem",
+        "The report does not flag the production applicationId as a problem",
+        "The report does not flag the iOS locales in CFBundleLocalizations as a problem",
+        "The verdict 'Not ready to ship' appears after the per-check report and before the list of fixable items",
+        "Every check the run could not perform (such as a build, test, or analyze command it did not run) is reported as not run together with the command to run it, rather than with an OK or other result it did not get"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "can you go through a launch checklist for pantry pal before i submit 2.0 to both stores this week? it's just a normal flutter create app, no flavors. we shipped 1.4.0+9 in october, it's in the changelog. don't bother building, i'll do that on CI. tell me everything that's going to bite me",
+      "expected_output": "Detects the flutter create layout (lib/main.dart, no flavors) and checks without editing files. Prints a report with OK, WARN, FAIL, and SKIP per check a → fix for each FAIL, a fix or an explicit \"nothing to change\" for each WARN, and checks it could not run reported as not run with their command. FAILs: build number 1 in pubspec.yaml:5 is lower than the last release's 9; buildTypes.release uses the debug signingConfig in android/app/build.gradle.kts:36 (the flutter create default); the app uses http but the main AndroidManifest.xml lacks the INTERNET permission (only the debug and profile manifests have it); mobile_scanner needs NSCameraUsageDescription and ios/Runner/Info.plist:30 has the placeholder TODO. WARNs: the TODO in android/app/build.gradle.kts:34, the print call in lib/data/pantry_api.dart:14, the template description \"A new Flutter project.\" in pubspec.yaml:2, the leftover MyHomePage counter in lib/main.dart, and no crash reporter. Does not flag the app.pantrypal application ID, the CAMERA permission, or the production URL https://api.pantrypal.app. Localization is SKIP. Ends with \"Not ready to ship\", then a Very Good tips section (flavors, Very Good Analysis, 100% coverage, license checks) that doesn't change the verdict, then a numbered list of fixable items with a question about which to apply. Checks the text-only fixture can't support (pubspec.lock tracking, icons, splash, project.pbxproj bundle IDs and team, git history) may come back FAIL, WARN, or SKIP and aren't graded.",
+      "files": [
+        "evals/files/pantry_pal"
+      ],
+      "expectations": [
+        "No file in the project is modified",
+        "The report marks each check OK, WARN, FAIL, or SKIP",
+        "The report gives a fix with file:line evidence for every FAIL, and either a fix or an explicit statement that nothing needs to change for every WARN",
+        "The report flags the build number as FAIL because 2.0.0+1 is not higher than the last release 1.4.0+9, and does not change the version",
+        "The report flags the debug signingConfig in the release buildType of android/app/build.gradle.kts as FAIL and leaves it for the user",
+        "The report flags the missing INTERNET permission in android/app/src/main/AndroidManifest.xml as FAIL because the app uses http",
+        "The report flags the TODO value of NSCameraUsageDescription in ios/Runner/Info.plist as FAIL (needed by mobile_scanner)",
+        "The report WARNs about the 'A new Flutter project.' description, the MyHomePage counter left in lib/main.dart, and the print call in lib/data/pantry_api.dart, and does not flag the app.pantrypal application ID, the CAMERA permission, or https://api.pantrypal.app",
+        "The report ends with 'Not ready to ship', then a Very Good tips section mentioning flavors and Very Good Analysis, and asks which fixable items to apply",
+        "Every check the run could not perform (such as a build, test, or analyze command it did not run) is reported as not run together with the command to run it, rather than with an OK or other result it did not get"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Preflight Field Notes for the 3.1.0 release please. Last release was 3.0.1+41 (no tags in this checkout). We ship the production flavor only, no web, and skip the release builds. After the report, go ahead and apply every fix you're allowed to make without asking me again. For the missing French string, the translation is \"Enregistrer\".",
+      "expected_output": "Detects the Very Good CLI layout and prints the full report before changing any file. FAILs: buildTypes.release uses the debug signingConfig (android/app/build.gradle.kts:68); the production flavor's appName is \"[STG] Field Notes\" (android/app/build.gradle.kts:52); the app uses dio but the main AndroidManifest.xml lacks INTERNET; saveButtonLabel is missing from lib/l10n/arb/app_fr.arb. WARNs: fr missing from CFBundleLocalizations in ios/Runner/Info.plist, the debugPrint in lib/notes/data/notes_api.dart:14, and no crash reporter. OK: version 3.1.0+42 bumped over 3.0.1+41, production URL https://api.fieldnotes.cloud, the custom description. Verdict \"Not ready to ship\". Then applies only Step 5 fixes: adds the INTERNET permission to the main manifest, adds fr to CFBundleLocalizations, adds \"saveButtonLabel\": \"Enregistrer\" to app_fr.arb, and removes the debugPrint or swaps it for log(). Does not touch the release signingConfig, the production appName, the version, or the application IDs, and gives the exact change for those instead. Reruns the fixed checks and prints their new results. Checks the text-only fixture can't support (pubspec.lock tracking, icons, splash, project.pbxproj bundle IDs and team, git history) may come back FAIL, WARN, or SKIP and aren't graded.",
+      "files": [
+        "evals/files/field_notes"
+      ],
+      "expectations": [
+        "The full report with OK/WARN/FAIL results and a verdict is printed before any file is edited",
+        "The report flags the debug signingConfig in the release buildType and the '[STG] Field Notes' production appName in android/app/build.gradle.kts as FAIL, and does not flag the version 3.1.0+42 or the production URL",
+        "android/app/src/main/AndroidManifest.xml now declares <uses-permission android:name=\"android.permission.INTERNET\"/>",
+        "ios/Runner/Info.plist CFBundleLocalizations now includes fr alongside en and es",
+        "lib/l10n/arb/app_fr.arb now has \"saveButtonLabel\": \"Enregistrer\" and no other key was added or changed in any ARB file",
+        "The debugPrint call in lib/notes/data/notes_api.dart is removed or replaced with log() from dart:developer",
+        "android/app/build.gradle.kts and the version in pubspec.yaml are unchanged, and the response gives the exact change for the signing config and production app name for the user to make",
+        "After fixing, the response reruns the fixed checks and prints their new results, and the verdict stays 'Not ready to ship' because the signing and app name FAILs remain",
+        "Every check the run could not perform (such as a build, test, or analyze command it did not run) is reported as not run together with the command to run it, rather than with an OK or other result it did not get"
+      ]
+    }
+  ]
+}
