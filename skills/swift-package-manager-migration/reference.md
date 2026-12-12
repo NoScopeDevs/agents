@@ -1,63 +1,64 @@
 # Swift Package Manager Migration — Reference
 
-## Version requirements
+## Package conventions
 
-| Context          | Flutter minimum | Dart minimum | Notes                                 |
-| ---------------- | --------------- | ------------ | ------------------------------------- |
-| App integration  | 3.24.0          | —            | SPM off by default; must be enabled   |
-| Plugin authoring | 3.41.0          | 3.11.0       | Required for FlutterFramework package |
-| Swift tools      | —               | —            | `swift-tools-version: 5.9` minimum    |
+- `FlutterFramework` is at `../FlutterFramework` relative to `Package.swift` for `ios/plugin_name/`, `macos/plugin_name/`, and `darwin/plugin_name/` alike. Flutter generates it next to the plugin's SPM package folder at build time.
+- Library names use hyphens where the package name uses underscores, or the product fails to resolve:
 
-Plugins must support both CocoaPods and SPM until the ecosystem fully transitions. Keep `.podspec` files intact.
+  ```swift
+  .library(name: "plugin-name", targets: ["plugin_name"])
+  ```
 
----
+- Never commit `.build/` or `.swiftpm/`.
 
-## Package path conventions
+## Objective-C: public headers
 
-Flutter generates ephemeral SPM packages next to the plugin's SPM package folder at build time.
+Public headers live under `include/plugin_name/` in the sources directory. SPM uses that directory as the module's include path, so `cSettings` must match: `.headerSearchPath("include/plugin_name")`. Import in `.m` files with `#import "include/plugin_name/PublicHeader.h"`.
 
-| Plugin platform folder | FlutterFramework path (relative to `Package.swift`) |
-| ---------------------- | --------------------------------------------------- |
-| `ios/plugin_name/`     | `../FlutterFramework`                               |
-| `macos/plugin_name/`   | `../FlutterFramework`                               |
-| `darwin/plugin_name/`  | `../FlutterFramework`                               |
+## Objective-C: CocoaPods modulemap
 
-Never commit `.build/` or `.swiftpm/` — these are generated.
-
----
-
-## Library name convention
-
-SPM library names must use hyphens where the package name uses underscores:
+If CocoaPods generated a modulemap, exclude it from the SPM target:
 
 ```swift
-// package name:  plugin_name
-// library name:  plugin-name
-.library(name: "plugin-name", targets: ["plugin_name"])
+.target(
+    name: "plugin_name",
+    exclude: [
+        "include/cocoapods_plugin_name.modulemap",
+        "include/plugin_name-umbrella.h",
+    ],
+    ...
+)
 ```
 
-This is a Swift Package Manager requirement. Mismatching names will cause the product to fail to resolve.
+For test backward compatibility:
 
----
+```objc
+#if __has_include(<plugin_name/plugin_name-umbrella.h>)
+  @import plugin_name.Test;
+#endif
+```
+
+## Unit tests
+
+If the plugin has XCTests:
+
+1. Remove CocoaPods test dependencies from the `Podfile`.
+2. Run `pod install`.
+3. Open `example/ios/Runner.xcworkspace` in Xcode.
+4. Go to **Package Dependencies** and click **+** to add test-only packages (e.g., OCMock).
+5. Ensure the packages are added to the `RunnerTests` target.
+6. If the plugin uses `.dynamic` linking, add the plugin to **RunnerTests > Link Binary With Libraries**.
+7. Run **Product > Test**.
 
 ## Common errors
 
 ### `requires minimum platform version X.Y`
 
-```
-Target Integrity: The package product 'plugin_name_ios' requires minimum platform version 14.0
-for the iOS platform, but this target supports iOS 12.0
-```
-
-**Fix:** Raise the **Minimum Deployments** for the Runner target in Xcode, then run:
-
-```sh
-flutter build ios --config-only
-```
+See "Minimum OS version errors" in [SKILL.md](SKILL.md).
 
 ### `no such module 'FlutterFramework'`
 
-Flutter generates `FlutterFramework` into the ephemeral directory during a build. It will not exist until you run `flutter build` or `flutter run`. The package must not be opened in Xcode without a prior Flutter build.
+Flutter generates `FlutterFramework` into the ephemeral directory during `flutter build` or `flutter run`. Don't open the package in Xcode before a Flutter build.
 
 ### Adding plugin as a local package fails
 
@@ -69,56 +70,11 @@ path = ../../ios/plugin_name; sourceTree = "<group>";
 
 ### CocoaPods lint fails after migration
 
-The podspec `source_files` must match the new directory layout after moving source files to `Sources/plugin_name/`:
-
-```ruby
-s.source_files = 'plugin_name/Sources/plugin_name/**/*.{h,m,swift}'
-```
-
-Lint with:
-
-```sh
-pod lib lint ios/plugin_name.podspec \
-  --configuration=Debug \
-  --skip-tests \
-  --use-modular-headers \
-  --use-libraries
-```
+The podspec `source_files` must match the new layout (`'plugin_name/Sources/plugin_name/**/*.{h,m,swift}'`). Lint with the `pod lib lint` command in the SKILL.md verification.
 
 ### `Bundle.module` crashes at runtime
 
-`Bundle.module` only exists when the target is built by SPM **and** resources are declared in `Package.swift`. Guard every call with `#if SWIFT_PACKAGE`. If resources are missing from the `resources:` array, SPM will not embed them and `Bundle.module` will still compile but fail at runtime.
-
----
-
-## Objective-C: public header placement
-
-Public headers must live under `include/plugin_name/` inside the sources directory. SPM uses the directory name as the module's include path, so the header search path in `cSettings` must match:
-
-```swift
-cSettings: [
-    .headerSearchPath("include/plugin_name"),
-]
-```
-
-Import in `.m` files using the full relative path:
-
-```objc
-#import "include/plugin_name/PublicHeader.h"
-```
-
----
-
-## Disable SPM per-project vs globally
-
-| Scope          | Mechanism                                                                |
-| -------------- | ------------------------------------------------------------------------ |
-| Single project | `flutter: config: enable-swift-package-manager: false` in `pubspec.yaml` |
-| All projects   | `flutter config --no-enable-swift-package-manager`                       |
-
-Project-level opt-out takes precedence over the global flag.
-
----
+`Bundle.module` exists only when SPM builds the target **and** resources are declared in `Package.swift`. Guard every call with `#if SWIFT_PACKAGE`. Resources missing from `resources:` aren't embedded: `Bundle.module` still compiles but fails at runtime.
 
 ## Official documentation
 

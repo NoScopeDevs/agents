@@ -1,12 +1,9 @@
 # Preflight reference
 
-Lookup tables for the checks in [SKILL.md](SKILL.md). The package tables
-cover common packages; when a dependency isn't listed, read its README for the
-permissions it needs.
+Lookup tables for the checks in [SKILL.md](SKILL.md). For a dependency the
+package tables don't list, read its README for the permissions it needs.
 
 ## Layouts
-
-What each template generates, for the checks that depend on the layout.
 
 | Item                    | Very Good CLI (`very_good create flutter_app`)                                                                | Flutter create (`flutter create`)                                                                |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -49,8 +46,7 @@ Dependency in `pubspec.yaml` → iOS `Info.plist` keys and Android
 
 ## Network packages
 
-A dependency on any of these means the app uses the network, so the release
-Android manifest needs `INTERNET`: `http`, `dio`, `chopper`, `retrofit`,
+Any of these means the app uses the network: `http`, `dio`, `chopper`, `retrofit`,
 `graphql_flutter`, `ferry`, `grpc`, `web_socket_channel`, `supabase_flutter`,
 any `firebase_*` or `cloud_*` package, `sentry_flutter`,
 `cached_network_image`, `google_maps_flutter`, `webview_flutter`,
@@ -59,16 +55,13 @@ any `firebase_*` or `cloud_*` package, `sentry_flutter`,
 
 ## Secret patterns
 
-Search tracked files only, skipping `build/`, `*.lock`, generated files
-(`*.g.dart`, `lib/l10n/gen/`), and binary files. `-r` replaces the match in
-the output, so the secret never reaches it:
+Search tracked files, skipping `build/`, `*.lock`, generated files, and
+binaries. `-r` replaces the match so the secret never reaches the output:
 
 ```sh
 git ls-files -z -- ':!build/' ':!*.lock' ':!*.g.dart' ':!lib/l10n/gen/' \
   | xargs -0 rg -Hn --no-heading -r '[REDACTED]' -e '<pattern>' 2>/dev/null
 ```
-
-Report the `file:line` and the kind of secret. Never print the match.
 
 | Kind                     | Pattern                                                      | Result                                                                                                     |
 | ------------------------ | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
@@ -83,8 +76,8 @@ Report the `file:line` and the kind of secret. Never print the match.
 | Google API key           | `AIza[0-9A-Za-z_-]{35}`                                      | FAIL in Dart code; WARN in `google-services.json`, `GoogleService-Info.plist`, or `firebase_options*.dart` |
 | Firebase service account | `"type": "service_account"`                                  | FAIL                                                                                                       |
 
-Last, look for hardcoded credentials with this pattern. Matches are often
-false positives, so read each one and report a WARN only for a real value:
+Last, look for hardcoded credentials. Read each match and WARN only for a
+real value:
 
 ```regex
 (?i)(api_?key|secret|token|password)\s*[:=]\s*['"][^'"]{12,}['"]

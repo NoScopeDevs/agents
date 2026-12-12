@@ -1,6 +1,6 @@
 # Platform-specific Pigeon Reference
 
-Platform-by-platform details for implementing Pigeon-generated interfaces with platform channels, checked against Pigeon 30. Each section covers registration, synchronous and async method implementation, FlutterApi usage, EventChannel streaming, and error handling. Generated code changes between Pigeon versions: when a signature here doesn't match, the generated file is right.
+Per-platform registration, sync and async methods, FlutterApi calls, streaming, and errors for Pigeon's platform channels, checked against Pigeon 30. When a signature here doesn't match the generated file, the generated file is right.
 
 ---
 
@@ -78,6 +78,7 @@ FlutterApi methods are `suspend` functions:
 
 ```kotlin
 val flutterApi = MyPluginFlutterApi(binding.binaryMessenger)
+// scope: a CoroutineScope the plugin owns, cancelled in onDetachedFromEngine
 scope.launch {
   // Throws FlutterError if the Dart side fails or isn't set up
   flutterApi.onEvent("tap", mapOf())
@@ -329,15 +330,7 @@ completion(.failure(PigeonError(code: "TIMEOUT", message: "Timed out", details: 
 
 ### Custom naming
 
-Use `@ObjCSelector` and `@SwiftFunction` in the definition to control Swift method signatures:
-
-```dart
-@ObjCSelector('addNumber:toNumber:')
-@SwiftFunction('add(_:to:)')
-int add(int a, int b);
-```
-
-Generated Swift: `func add(_ a: Int64, to b: Int64) throws -> Int64`
+`@SwiftFunction('add(_:to:)')` on `int add(int a, int b)` generates `func add(_ a: Int64, to b: Int64) throws -> Int64`.
 
 ### Data class shape
 
@@ -682,8 +675,4 @@ my_plugin_my_plugin_api_respond_error_search(
 | `Map`        | `FlValue*` (FL_VALUE_TYPE_MAP)  |
 | Custom class | Generated GObject type          |
 
-### Notes
-
-- GObject is verbose by design — expect more boilerplate than other platforms.
-- Memory management follows GObject conventions: use `g_autoptr` and `g_object_unref`.
-- The generated `.g.h` header documents every function; check it for exact signatures.
+Manage memory with `g_autoptr` and `g_object_unref`. The generated `.g.h` documents every function's exact signature.

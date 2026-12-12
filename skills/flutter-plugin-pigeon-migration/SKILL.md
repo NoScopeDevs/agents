@@ -10,18 +10,20 @@ compatibility: Flutter plugins targeting Android (Kotlin/Java), iOS/macOS (Swift
 
 # Flutter Plugin Pigeon Migration
 
-Pigeon generates type-safe platform channel code from a single Dart definition file. It replaces manual MethodChannel boilerplate — string method dispatch, Map-based serialization, duplicated type handling — with compiler-verified interfaces across all platforms.
+Pigeon generates type-safe platform channel code from one Dart definition file,
+replacing MethodChannel string dispatch and Map-based serialization on every
+platform.
 
 ## When to migrate
 
-- The plugin has MethodChannel/EventChannel calls scattered across Dart and native code
-- Arguments are passed as `Map<String, Object?>` and decoded manually on each platform
-- Adding a new platform means duplicating all the method-dispatch and serialization logic
-- You want the compiler to catch mismatches between Dart and native code
+- MethodChannel/EventChannel calls are scattered across Dart and native code
+- Arguments are `Map<String, Object?>` decoded by hand on each platform
+- Adding a platform means duplicating dispatch and serialization logic
+- You want the compiler to catch Dart/native mismatches
 
-Pigeon offers two ways to call native code: **platform channels** (stable, every platform) and **Native Interop** over FFI and JNI (a preview, Android, iOS, and macOS only, with extra tooling). A migration from MethodChannels lands on platform channels. This skill covers platform channels only; for Native Interop, follow the `native_interop_guide.md` that ships with the `pigeon` package.
-
-## Migration at a glance
+This skill covers Pigeon's **platform channels** output, where a MethodChannel
+migration lands. For **Native Interop** (FFI/JNI, preview, Android, iOS, and
+macOS only), follow the `native_interop_guide.md` that ships with `pigeon`.
 
 | Before                         | After                              |
 | ------------------------------ | ---------------------------------- |
@@ -30,42 +32,31 @@ Pigeon offers two ways to call native code: **platform channels** (stable, every
 | setMethodCallHandler { ... }   | class Impl: ExampleHostApi (typed) |
 | Map decoding on every platform | generated serialization everywhere |
 
----
-
 ## Step 1: Audit existing channels
 
-Before touching any code, list everything the plugin currently does:
+Before touching code, list:
 
-- All channel names (e.g., `"com.example/my_plugin"`)
-- All method names and their argument/return types
-- Any EventChannels (streaming)
-- Any native-to-Dart callbacks (these become `@FlutterApi`)
+- channel names (e.g., `"com.example/my_plugin"`)
+- method names with argument and return types
+- EventChannels (streaming)
+- native-to-Dart callbacks (these become `@FlutterApi`)
 
-This audit maps to the Pigeon definition you'll write next.
-
----
-
-## Step 2: Add Pigeon to the project
+## Step 2: Add Pigeon
 
 ```bash
 flutter pub add pigeon --dev
-```
-
-This adds `pigeon` to `dev_dependencies`. Pigeon 30 needs Dart 3.12 (Flutter 3.44) or later to run; on an older SDK, pub picks an older Pigeon whose generated code can differ from the examples here. Then create the definition directory:
-
-```bash
 mkdir pigeons
 ```
 
-Convention: definition files live in `pigeons/`, generated files get a `.g.dart` / `.g.swift` / `.g.kt` suffix.
+Pigeon 30 needs Dart 3.12 (Flutter 3.44) or later; on an older SDK, pub picks
+an older Pigeon whose generated code can differ from these examples.
+Definitions live in `pigeons/`; generated files get a `.g.dart` / `.g.swift` /
+`.g.kt` suffix.
 
----
+## Step 3: Write the definition file
 
-## Step 3: Write the Pigeon definition file
-
-Create `pigeons/messages.dart`. This file contains **only declarations** — no implementations, no imports from `lib/`.
-
-### Minimal structure
+Create `pigeons/messages.dart`. It holds **only declarations**: no
+implementations, no imports from `lib/`.
 
 ```dart
 import 'package:pigeon/pigeon.dart';
@@ -73,20 +64,11 @@ import 'package:pigeon/pigeon.dart';
 @ConfigurePigeon(
   PigeonOptions(
     dartOut: 'lib/src/messages.g.dart',
-    // Add the platforms your plugin supports:
+    // One block per supported platform; see reference.md for each.
     kotlinOut: 'android/src/main/kotlin/com/example/my_plugin/Messages.g.kt',
     kotlinOptions: KotlinOptions(package: 'com.example.my_plugin'),
     swiftOut: 'ios/Classes/Messages.g.swift',
     // iOS and macOS: swiftOut also takes a list of paths.
-    // swiftOut: ['ios/Classes/Messages.g.swift', 'macos/Classes/Messages.g.swift'],
-    // Objective-C instead of Swift:
-    // objcHeaderOut: 'ios/Classes/Messages.g.h',
-    // objcSourceOut: 'ios/Classes/Messages.g.m',
-    // objcOptions: ObjcOptions(prefix: 'PGN'),
-    // Windows:
-    // cppHeaderOut: 'windows/include/messages.g.h',
-    // cppSourceOut: 'windows/src/messages.g.cpp',
-    // cppOptions: CppOptions(namespace: 'my_plugin'),
   ),
 )
 ```
@@ -109,14 +91,13 @@ class SearchReply {
 }
 ```
 
-### HostApi — Flutter calls native
+### HostApi: Flutter calls native
 
 One method per existing `invokeMethod` call:
 
 ```dart
 @HostApi()
 abstract class MyPluginApi {
-  // Synchronous native call
   String getPlatformVersion();
 
   // Async: a `suspend` function in Kotlin, an `async` method in Swift,
@@ -125,16 +106,15 @@ abstract class MyPluginApi {
   @async
   SearchReply search(SearchRequest request);
 
-  // Custom naming for ObjC/Swift
   @ObjCSelector('addNumber:toNumber:')
   @SwiftFunction('add(_:to:)')
   int add(int a, int b);
 }
 ```
 
-### FlutterApi — native calls Dart
+### FlutterApi: native calls Dart
 
-For any existing native-to-Dart callbacks or EventChannel-like push patterns where you want a callback interface (not streaming):
+For native-to-Dart callbacks (not streaming):
 
 ```dart
 @FlutterApi()
@@ -143,9 +123,7 @@ abstract class MyPluginFlutterApi {
 }
 ```
 
-### EventChannelApi — streaming
-
-For EventChannels that push a stream of values:
+### EventChannelApi: streaming
 
 ```dart
 // An empty sealed parent, so Dart can switch over every event type
@@ -167,9 +145,9 @@ abstract class MyEventApi {
 }
 ```
 
-> `@EventChannelApi` and `sealed` parents work only with the Swift, Kotlin, and Dart generators (Pigeon 30). Keep event channels for other platforms on a hand-written `EventChannel`.
-
----
+> `@EventChannelApi` and `sealed` parents work only with the Swift, Kotlin, and
+> Dart generators (Pigeon 30). Keep event channels for other platforms on a
+> hand-written `EventChannel`.
 
 ## Step 4: Generate code
 
@@ -177,124 +155,22 @@ abstract class MyEventApi {
 dart run pigeon --input pigeons/messages.dart
 ```
 
-This reads `@ConfigurePigeon` and writes all the output files. Re-run this every time you change `pigeons/messages.dart`. Commit the generated files, and keep generated types out of the plugin's public API: Pigeon changes its generated code between versions, so exposing it would break the plugin's users on a Pigeon upgrade.
+Re-run after every definition change. Commit the generated files, and keep
+generated types out of the plugin's public API: generated code changes between
+Pigeon versions, so exposing it breaks users on a Pigeon upgrade.
 
-For federated plugins, run pigeon from each platform package root (or adjust output paths in `PigeonOptions` accordingly).
+## Step 5: Implement the native side
 
----
+For each platform the plugin supports, follow its section in
+[reference.md](reference.md) (Kotlin, Java, Swift, Objective-C, C++, GObject):
 
-## Step 5: Implement the generated interfaces — native side
-
-### Android (Kotlin)
-
-The generated file contains an interface with the same methods. Implement it:
-
-```kotlin
-class MyPluginApiImpl : MyPluginApi {
-  override fun getPlatformVersion(): String = "Android ${android.os.Build.VERSION.RELEASE}"
-
-  // @async generates a suspend function. Throw FlutterError to fail.
-  override suspend fun search(request: SearchRequest): SearchReply {
-    return SearchReply(results = listOf("foo"), hasMore = false)
-  }
-
-  override fun add(a: Long, b: Long): Long = a + b
-}
-```
-
-Register in the plugin's `onAttachedToEngine` (replaces `setMethodCallHandler`):
-
-```kotlin
-class MyPlugin : FlutterPlugin {
-  private var api: MyPluginApiImpl? = null
-
-  override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
-    api = MyPluginApiImpl()
-    MyPluginApi.setUp(binding.binaryMessenger, api)
-  }
-
-  override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
-    MyPluginApi.setUp(binding.binaryMessenger, null)  // unregisters
-    api = null
-  }
-}
-```
-
-### iOS / macOS (Swift)
-
-```swift
-class MyPluginApiImpl: MyPluginApi {
-  func getPlatformVersion() throws -> String {
-    return "iOS \(UIDevice.current.systemVersion)"
-  }
-
-  // @async generates an async method. Throw PigeonError to fail.
-  func search(request: SearchRequest) async throws -> SearchReply {
-    return SearchReply(results: ["foo"], hasMore: false)
-  }
-
-  func add(_ a: Int64, to b: Int64) throws -> Int64 { a + b }
-}
-```
-
-Register in `SwiftMyPlugin` (or `AppDelegate` for app-level):
-
-```swift
-public class SwiftMyPlugin: NSObject, FlutterPlugin {
-  public static func register(with registrar: FlutterPluginRegistrar) {
-    let messenger = registrar.messenger()
-    // Swift puts setUp on a separate <Api>Setup class.
-    MyPluginApiSetup.setUp(binaryMessenger: messenger, api: MyPluginApiImpl())
-  }
-}
-```
-
-### FlutterApi — calling Dart from native
-
-In Kotlin and Swift, FlutterApi calls are `suspend` and `async` functions.
-
-Kotlin:
-
-```kotlin
-val flutterApi = MyPluginFlutterApi(binding.binaryMessenger)
-// scope: a CoroutineScope the plugin owns, cancelled in onDetachedFromEngine
-scope.launch { flutterApi.onEvent("tap", mapOf("x" to 10.0)) }
-```
-
-Swift:
-
-```swift
-let flutterApi = MyPluginFlutterApi(binaryMessenger: messenger)
-Task { try await flutterApi.onEvent(eventName: "tap", data: [:]) }
-```
-
-### EventChannelApi — streaming (Swift)
-
-```swift
-class MyStreamHandler: StreamEventsStreamHandler {
-  var eventSink: PigeonEventSink<PlatformEvent>?
-
-  override func onListen(withArguments arguments: Any?,
-                         sink: PigeonEventSink<PlatformEvent>) {
-    eventSink = sink
-    // push events: eventSink?.success(SuccessEvent(data: "hello"))
-    // end stream: eventSink?.endOfStream()
-  }
-
-  override func onCancel(withArguments arguments: Any?) {
-    eventSink = nil
-  }
-}
-
-// Register on the generated handler class, named after the method:
-StreamEventsStreamHandler.register(with: registrar.messenger(), streamHandler: MyStreamHandler())
-```
-
----
+- Implement the generated HostApi interface.
+- Register it with the generated `setUp` where `setMethodCallHandler` was
+  (Swift puts it on `<Api>Setup`), and pass `null` on detach to unregister.
+- Call Dart through the generated FlutterApi class, and stream through the
+  generated `<Method>StreamHandler`.
 
 ## Step 6: Update the Dart side
-
-### Replace invokeMethod calls
 
 ```dart
 // Before
@@ -305,7 +181,7 @@ final _api = MyPluginApi();
 final result = await _api.getPlatformVersion();
 ```
 
-### Implement FlutterApi (if used)
+Implement and register a FlutterApi, if used:
 
 ```dart
 class MyFlutterApiHandler implements MyPluginFlutterApi {
@@ -315,13 +191,10 @@ class MyFlutterApiHandler implements MyPluginFlutterApi {
   }
 }
 
-// Register (usually in plugin init):
-MyPluginFlutterApi.setUp(MyFlutterApiHandler());
+MyPluginFlutterApi.setUp(MyFlutterApiHandler()); // usually in plugin init
 ```
 
-### Use EventChannelApi stream
-
-Pigeon generates a top-level function named after the method:
+Pigeon generates a top-level stream function named after the method:
 
 ```dart
 streamEvents().listen((event) {
@@ -334,78 +207,41 @@ streamEvents().listen((event) {
 });
 ```
 
----
-
 ## Step 7: Delete old channel code
 
-Remove:
+Remove `MethodChannel`/`EventChannel` declarations, native
+`setMethodCallHandler` blocks, `call.method` switches, Map encoding and
+decoding, and old channel name constants.
 
-- `MethodChannel('...')` / `EventChannel('...')` declarations
-- `setMethodCallHandler { call in ... }` blocks (native side)
-- Manual `call.method` switch statements
-- Map-based encoding/decoding (replaced by generated serialization)
-- Old channel name string constants
+## Federated plugins
 
----
+Pigeon lives in each **platform implementation package** (`my_plugin_android`,
+`my_plugin_ios`, ...), not the app-facing package:
 
-## Federated plugin specifics
+- `pigeons/` and `@ConfigurePigeon` go in the platform package root; run
+  pigeon from there (or adjust the `PigeonOptions` output paths).
+- `messages.g.dart` goes in that package's `lib/src/`.
+- The app-facing and platform interface packages don't use Pigeon. The
+  platform interface's abstract class stays hand-written.
 
-In a federated plugin, Pigeon lives in the **platform implementation package** (`my_plugin_android`, `my_plugin_ios`, etc.), not the app-facing package.
+## Gotchas
 
-- The `pigeons/` directory and `@ConfigurePigeon` go in the platform package root
-- Generated Dart file (`messages.g.dart`) goes inside the platform package's `lib/src/`
-- The app-facing package and platform interface package don't use Pigeon directly
-- The platform interface's abstract class stays manual — Pigeon handles the native bridge only
+- **Nullable types and enums:** declare them as normal Dart (`String?`, `enum`);
+  Pigeon generates native equivalents.
+- **Versioning:** Dart and native sides must use generated files from the same
+  Pigeon version. Never hand-edit generated files.
+- **Multi-instance plugins:** pass a unique `messageChannelSuffix`, e.g.
+  `MyPluginApi(messageChannelSuffix: instanceId)` in Dart, and the same suffix
+  to native `setUp` (see [reference.md](reference.md)).
+- **Threading:** run a method on a background thread with
+  `@TaskQueue(type: TaskQueueType.serialBackgroundThread)`.
+- **Errors** reach Dart as `PlatformException`. Throw `FlutterError` (Kotlin,
+  Java) or `PigeonError` (Swift; `FlutterError` isn't a `Swift.Error`) from
+  sync methods and from `@async` in Kotlin and Swift. Callback-style methods
+  (`@asyncCallback`, and `@async` in Java, Objective-C, C++, and GObject)
+  return the error through the callback.
 
----
-
-## Common patterns and gotchas
-
-**Nullable types**: Use `String?`, `int?`, etc. in the definition. Generated code handles null safety across all platforms.
-
-**Enums**: Define them as normal Dart enums in the definition file — Pigeon generates native equivalents.
-
-**Versioning**: Generated code can break between Pigeon major versions. Both Dart and native sides must use the same generated file from the same Pigeon version. Never hand-edit generated files.
-
-**Multi-instance plugins**: Pass a unique `messageChannelSuffix` string when setting up:
-
-```dart
-MyPluginApi(messageChannelSuffix: instanceId)
-```
-
-```kotlin
-MyPluginApi.setUp(binaryMessenger, impl, messageChannelSuffix = instanceId)
-```
-
-```swift
-MyPluginApiSetup.setUp(binaryMessenger: messenger, api: impl, messageChannelSuffix: instanceId)
-```
-
-**Objective-C**: Set a unique prefix with `objcOptions: ObjcOptions(prefix: 'PGN')`, since ObjC has no namespaces. Keep the generated header out of the public umbrella header unless needed.
-
-**Threading**: For methods that must run on a background thread, annotate with:
-
-```dart
-@TaskQueue(type: TaskQueueType.serialBackgroundThread)
-Future<void> heavyWork();
-```
-
-**Error handling**: Errors reach Dart as `PlatformException`. Throw `FlutterError` (Kotlin, Java) or `PigeonError` (Swift) from sync methods, and from `@async` methods in Kotlin and Swift; Swift can't throw `FlutterError` because it isn't a `Swift.Error`. Callback-style methods (`@asyncCallback`, and `@async` in Java, Objective-C, C++, and GObject) return the error through the callback instead.
-
----
-
-## Platform-specific reference
-
-For detailed per-platform implementation patterns — registration, sync/async methods, FlutterApi calls, EventChannel streaming, error handling, and type mappings — read [reference.md](reference.md). It covers:
-
-- **Android — Kotlin** and **Android — Java**
-- **iOS / macOS — Swift** and **iOS / macOS — Objective-C**
-- **Windows — C++**
-- **Linux — GObject**
-
----
-
-## Quick reference: annotation cheatsheet
+## Annotation cheatsheet
 
 | Annotation                             | Where                  | What it does                 |
 | -------------------------------------- | ---------------------- | ---------------------------- |

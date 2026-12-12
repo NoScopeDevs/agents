@@ -1,6 +1,6 @@
 # Comment check: specification
 
-This is the source of truth for the check that keeps a repository free of new comments. Build it in the language of the repository, but make it behave exactly as written here, so every repository that runs `no-comment` gets the same check. When a rule here does not settle a case, pick the reading that counts the text as a comment (see section 5) and add a test for it.
+The check that keeps a repository free of new comments. Build it in the repository's language, but make it behave exactly as written here. When a rule does not settle a case, count the text as a comment and add a test for it.
 
 ## Contents
 
@@ -27,7 +27,7 @@ This is the source of truth for the check that keeps a repository free of new co
 | ADR             | Records the rule and its reasons: "No comments in the code".                        |
 | `AGENTS.md`     | One paragraph so every agent knows the rule and the command.                        |
 
-The script finds comments; it never judges them. Deleting the ones that are left is the job of the skill, because telling a tautology from a guard or a decision takes reading the comment with its code. The guards the skill keeps stay in the baseline.
+The script finds comments; it never judges them. Deleting the rest is the skill's job. The guards the skill keeps stay in the baseline.
 
 ## 2. Where it lives
 
@@ -36,9 +36,9 @@ Put the pieces in one folder the repository owns:
 - The folder where the repository keeps its scripts, if it has one (`tool/`, `scripts/`, `bin/`), plus `no_comment/`. Otherwise `tool/no_comment/`.
 - In it: the script (`comments.<ext>`), `baseline.json`, and the tests (in the layout the test runner of that language expects).
 
-Write the script in the language the repository already builds and tests in CI, so the job needs no new toolchain: Dart for a Dart or Flutter repository, TypeScript or JavaScript for a Node one, Python for a Python one, Go for a Go one. A repository with several languages uses the one its CI already sets up for most jobs. Use only the standard library and packages the repository already depends on; if a package is needed (such as `package:test`), it goes where dev dependencies of that language go.
+Write the script in the language the repository already builds and tests in CI, so the job needs no new toolchain (Dart for Dart or Flutter, TypeScript or JavaScript for Node, Python, Go). With several languages, use the one CI sets up for most jobs. Use only the standard library and packages the repository already depends on; a needed package (such as `package:test`) goes with the dev dependencies.
 
-Hard-code these paths as constants at the top of the script: the baseline, the script itself, and the ADR. The messages print them.
+Hard-code the paths of the baseline, the script, and the ADR as constants at the top of the script; the messages print them.
 
 ## 3. Which files are scanned
 
@@ -63,16 +63,16 @@ Map only the languages the repository has, from this table. Add a row for a lang
 | YAML                  | `*.yaml`, `*.yml`                                                    | `#` at the start of a word, outside scalars   |
 | TOML                  | `*.toml`                                                             | `#` outside strings                           |
 
-Markdown, plain text, JSON, lock files, and fixtures are never scanned: their text is content, not a note about code.
+Markdown, plain text, JSON, lock files, and fixtures are never scanned.
 
 Exclude, as a list of regular expressions over the path from the root:
 
 - Generated code: the suffixes the repository's generators write (`\.g\.dart$`, `\.freezed\.dart$`, `\.gen\.dart$`, `\.mocks\.dart$`, `\.pb\.go$`, `_pb2\.py$`, `\.generated\.`), and the folders they write into (`/gen/`, `/generated/`, l10n output).
 - Folders a framework creates and the repository does not edit by hand: for Flutter, `android/`, `ios/`, `macos/`, `linux/`, `windows/`, `web/` of each app; vendored code (`vendor/`, `third_party/`).
 - Config templates whose comments document options for users, such as a sample config a user copies. List each one by its full path, never by a pattern, so a new file is never excluded unseen.
-- Any file whose first five lines contain `GENERATED CODE`, `DO NOT EDIT`, `Code generated .* DO NOT EDIT`, or `@generated`. Check this after the name rules so most files are never opened twice.
+- Any file whose first five lines contain `GENERATED CODE`, `DO NOT EDIT`, `Code generated .* DO NOT EDIT`, or `@generated`. Check this after the name rules.
 
-Find the real list by looking at the repository: read the generator configs (`build.yaml`, `l10n.yaml`, `buf.gen.yaml`, `sqlc.yaml`) and the `.gitattributes` `linguist-generated` entries. Every exclusion needs a test.
+Find the real list in the repository: read the generator configs (`build.yaml`, `l10n.yaml`, `buf.gen.yaml`, `sqlc.yaml`) and the `.gitattributes` `linguist-generated` entries. Every exclusion needs a test.
 
 ## 4. What counts as a comment
 
@@ -80,7 +80,7 @@ A comment is the text from its opening token to the end of the line (line commen
 
 Not comments, and never counted:
 
-- **Directives a tool reads**, when the whole comment is the directive. A directive is matched by an anchored regular expression per language, so `// ignore: a, b` is not counted but `// ignore: a because it is slow` is: the text after a directive is a reason, and a reason is a comment. Start from this list and keep only what the repository's tools read:
+- **Directives a tool reads**, when the whole comment is the directive. Match each with an anchored regular expression per language, so `// ignore: a, b` is not counted but `// ignore: a because it is slow` is: a reason after a directive is a comment. Keep only what the repository's tools read:
 
   | Language | Directives                                                                                                                                                                                                                                                                                                                     |
   | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -97,20 +97,20 @@ Not comments, and never counted:
 
 - **License headers** the repository puts on every file, when it has one: a block comment or run of line comments that starts on line 1 (or line 2 after a shebang) and contains `Copyright` or `SPDX-License-Identifier`. Skip it only when most scanned files of that language start with the same header; otherwise it counts.
 
-- **Doc comments, only when a lint the repository enables requires them** (the same check as step 1 of the skill: `public_member_api_docs`, `jsdoc/require-jsdoc`, pydocstyle `D1`, `missing_docs`, revive `exported`, SwiftLint `missing_docs`, detekt `UndocumentedPublic*`). Then skip every doc comment of that language: `///` and `/** */` in Dart, Swift, Kotlin, Rust (`//!` too), Java, C#; `/** */` in TS/JS; docstrings in Python; a comment that ends on the line before an exported Go declaration. The script cannot tell a required doc comment from an optional one without a full parser, so it errs toward skipping; the skill still deletes the optional ones by reading them. Set this with one constant per language (`skipDocComments`) and write in the ADR which lint set it. When no such lint is on, doc comments count like any other.
+- **Doc comments, only when a lint the repository enables requires them** (the same check as step 1 of the skill: `public_member_api_docs`, `jsdoc/require-jsdoc`, pydocstyle `D1`, `missing_docs`, revive `exported`, SwiftLint `missing_docs`, detekt `UndocumentedPublic*`). Then skip every doc comment of that language: `///` and `/** */` in Dart, Swift, Kotlin, Rust (`//!` too), Java, C#; `/** */` in TS/JS; docstrings in Python; a comment that ends on the line before an exported Go declaration. The script errs toward skipping, since it cannot tell required from optional; the skill still deletes the optional ones. Set this with one constant per language (`skipDocComments`) and write in the ADR which lint set it. When no such lint is on, doc comments count like any other.
 
 - **Python docstrings when the doc lint is off**: count the first string expression of a module, class, or function as a comment, over every line it spans. Find them with `ast`, not with a regular expression.
 
 ## 5. The scanner
 
-Use the language's own tokenizer when the script runs in that language and it has one, because it already knows every string form:
+Use the language's own tokenizer when the script runs in that language and it has one:
 
 - Dart: `package:analyzer` (`Scanner` over the source, then walk `precedingComments` of each token).
 - TS/JS: the TypeScript compiler API (`ts.createScanner` with `skipTrivia: false`), if `typescript` is already a dependency.
 - Python: `tokenize` (`COMMENT` tokens) plus `ast` for docstrings.
 - Go: `go/scanner` with `scanner.ScanComments`.
 
-Otherwise, and for the languages that are not the script's own, write a small scanner per family. It walks the source one character at a time and must handle:
+Otherwise, and for the other languages, write a small character-by-character scanner per family that handles:
 
 **C-like (Dart, TS/JS, Go, Rust, Swift, Kotlin, Java, C, C#)**
 
@@ -131,7 +131,7 @@ Otherwise, and for the languages that are not the script's own, write a small sc
 - Block scalars (`key: |`, `key: >-`, `- |2`): the lines indented deeper than the line holding the header are text, so `# heading` in them is not a comment. The block ends at the first non-empty line indented no deeper.
 - A block scalar under `run:` (GitHub Actions, and other CI keys that hold shell such as `script:` in GitLab CI or `command:` when the repository uses it) is shell: scan its lines with the hash scanner's rules.
 
-A scanner that is unsure must count, not skip: a false comment fails a pull request that someone then reports, while a missed one is never found.
+A scanner that is unsure must count, not skip: a false comment gets reported, a missed one is never found.
 
 ## 6. The baseline
 
@@ -147,7 +147,7 @@ A scanner that is unsure must count, not skip: a false comment fails a pull requ
 - Keys sorted, two-space indentation, a final newline, nothing else in the file.
 - A file that is not in it is allowed zero. A missing or empty file means every file is allowed zero.
 - It only goes down. Nothing in the script raises a number or adds a path, and the ADR says it is never edited up by hand.
-- It holds counts, not line numbers, so moving code does not break it.
+- It holds counts, not line numbers.
 
 ## 7. The command
 
@@ -169,14 +169,14 @@ Run from the root:
 The check compares, for every file that has comment lines or a baseline entry in scope, the count found with the count allowed:
 
 - **Found more than allowed**: print to stderr `Comments are not allowed (see <ADR>):`, then one line per file, `  <path>: <found> comment lines, <allowed> allowed (lines <l1>, <l2>, …)`, then `Say it with a name or a test, and record a decision in <ADR folder>. The baseline only goes down: it is never raised by hand.` Exit 1.
-- **Found fewer than allowed**: print to stderr `Comments were deleted, so the baseline can go down:`, one line per file, `  <path>: <found> comment lines, <allowed> allowed`, then ``Run `<run> <script> --update`.`` Exit 1. This keeps the baseline tight: a comment deleted today cannot come back tomorrow under the old number.
+- **Found fewer than allowed**: print to stderr `Comments were deleted, so the baseline can go down:`, one line per file, `  <path>: <found> comment lines, <allowed> allowed`, then ``Run `<run> <script> --update`.`` Exit 1, so a deleted comment cannot come back under the old number.
 - **Equal everywhere**: print to stdout `No new comments. <total> comment lines left to delete.` Exit 0.
 
 Both failures can print in one run; `--update` also reports added comments and exits 1 when there are any. Files are listed sorted by path. Exit 2 is reserved for "not at the root of a Git repository".
 
 ## 8. Tests
 
-The tests run with the repository's test runner, in CI, before the check. They call the script's functions directly, not the process, so expose: the language of a path, whether a path is in scope, the comment lines of a source for a language, and the lowered baseline. Cover at least these, for each language the script maps, using small inline sources:
+The tests run with the repository's test runner, in CI, before the check. They call the script's functions directly, not the process, so expose: the language of a path, whether a path is in scope, the comment lines of a source for a language, and the lowered baseline. Cover at least these, per mapped language, with small inline sources:
 
 - **Language of a path**: each mapped extension and file name; a file with no language; every exclusion rule (one path each).
 - **Scope**: empty and `.` mean everything; a folder with and without `./` and a trailing `/`; a file; a sibling folder with the same prefix is out.
@@ -225,7 +225,7 @@ jobs:
         run: <run> <script>
 ```
 
-- The path filter lists every extension and file name of section 3 the repository has, and the script folder, so a change to the baseline or the scanner reruns it.
+- The path filter lists every scanned extension and file name the repository has, and the script folder.
 - The job has no input that skips it and no label that silences it.
 - If the repository requires status checks on its default branch, tell the user the new check name to add; do not change branch protection yourself.
 
@@ -247,7 +247,7 @@ Other CI systems (GitLab CI, CircleCI, Bitrise, Codemagic, Buildkite): add one j
 
 ## 11. Rollout
 
-Do this after the cleanup of the skill has passed its own verification, and only once the user said yes.
+Only after the cleanup passed its verification and the user said yes.
 
 1. Write the script, the tests, and the exclusions from sections 2 to 5. Run the tests until they pass.
 2. Run `--list` on the whole repository. Read a sample of the hits of every language, including at least one file with strings full of `#` or `//`: each hit must be a real comment. Search for comments the scanner missed with the `rg` patterns of the skill. Fix the scanner and add a test for each mistake.
@@ -255,5 +255,5 @@ Do this after the cleanup of the skill has passed its own verification, and only
 4. Run the check: it must pass.
 5. Add the CI job, the ADR(s), the lint changes, and the `AGENTS.md` paragraph. Run the formatter and analyzer on the new files.
 6. Prove the gate works: add a comment to a scanned file, run the check and see it fail with the right line, then remove it.
-7. Commit as `ci: fail on new comments`, separate from the cleanup commit, so the gate can be reverted without the comments coming back.
+7. Commit as `ci: fail on new comments`, separate from the cleanup commit.
 8. Report: the script path, the languages it scans, the exclusions, the baseline total, and the check name to require on the default branch.

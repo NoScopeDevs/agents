@@ -1,8 +1,7 @@
 # Output templates
 
-Use these for Phase 6. Every template describes the target only: no source
-names, links, or credits. Run the scan from SKILL.md on every draft before
-saving or posting it.
+Templates for Phase 6. Run the source-name scan from SKILL.md on every
+draft before saving or posting it.
 
 ## Contents
 
@@ -25,9 +24,6 @@ Every task, whether it ends up in a plan, an issue, or a PR, has:
 | Depends on | task IDs that must merge first, or `none`                       |
 | Mode       | `parallel` (can start now) or `stacked on Tn` (branches off Tn) |
 | Size       | `S` (< 100 lines), `M` (< 300), `L` (split it further)          |
-
-An `L` task is a sign to split. Aim for tasks a reviewer can read in one
-sitting.
 
 ## Plan doc
 
@@ -136,14 +132,12 @@ Only when the user asks. Implement one task per PR, in dependency order.
 
 - Follow the target's conventions: branch names, Conventional Commits or
   whatever `git log` shows, PR template, checks.
-- **Parallel tasks:** branch each from the default branch.
-- **Stacked tasks:** branch from the task it depends on. Use the `gh-stack`
-  skill to create, push, and rebase the stack when it is available.
+- **Parallel tasks:** branch from the default branch.
+- **Stacked tasks:** branch from the task it depends on (with `gh-stack`
+  when available).
 - Run the target's checks (tests, analyze, format, lint) before opening each
   PR, and keep each one green on its own.
 - PR body: the task's goal, the changes, and how it was checked. Link the
   epic sub-issue (`Closes #<n>`) when one exists.
-- Commit messages and PR text follow the same rule as every artifact:
-  describe the change, not where the idea came from.
 
 Report each PR URL with its base branch so the user can see the stack.

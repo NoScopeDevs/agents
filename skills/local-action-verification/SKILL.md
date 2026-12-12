@@ -13,18 +13,10 @@ allowed-tools: Bash Read Write
 
 # Local Action Verification with act
 
-Set up a repository so that any agent (or person) can run its GitHub Actions
-workflows locally with [act](https://github.com/nektos/act) and confirm a
-change passes CI before pushing.
-
-## What You're Setting Up
-
-1. **`install-act.sh`**: installs `act` if it's missing (Homebrew when
-   available, upstream install script otherwise)
-2. **`run-act.sh`**: runs `act` in the background and polls its log, so long
-   runs don't hit agent command timeouts
-3. **An `AGENTS.md` section**: tells agents working in the repo how to use
-   the scripts
+Set up a repository so any agent (or person) can run its GitHub Actions
+workflows locally with [act](https://github.com/nektos/act) before pushing.
+`install-act.sh` installs `act` if missing; `run-act.sh` runs it in the
+background and polls its log so long runs don't hit command timeouts.
 
 ## Setup Steps
 
@@ -32,15 +24,8 @@ change passes CI before pushing.
 
 Copy [`scripts/install-act.sh`](scripts/install-act.sh) and
 [`scripts/run-act.sh`](scripts/run-act.sh) from this skill into the target
-repository at `./scripts/act/`, keeping their licence headers:
-
-```
-scripts/act/
-├── install-act.sh
-└── run-act.sh
-```
-
-Make them executable:
+repository at `./scripts/act/`, keeping their licence headers, and make them
+executable:
 
 ```bash
 chmod +x scripts/act/install-act.sh scripts/act/run-act.sh
@@ -104,7 +89,7 @@ act_output.log
 
 ## Troubleshooting
 
-- **Docker not running:** `act` needs the Docker daemon. Start it and re-run.
+- **Docker not running:** start the Docker daemon and re-run.
 - **Docker Hub rate limits** (`Too Many Requests`, `pull access denied`): run
   `docker login`, then re-run.
 - **Slow or failing image pulls:** the default
@@ -114,8 +99,8 @@ act_output.log
   `--container-architecture linux/amd64` to the act arguments.
 - **Secrets:** jobs that read `${{ secrets.* }}` fail without them. Pass
   `--secret-file .secrets` in the act arguments.
-- **Files changed after a run:** `act` runs as root inside the container and
-  can touch mounted files such as lockfiles. Revert them with `git checkout`.
+- **Files changed after a run:** `act` runs as root and can touch mounted
+  files such as lockfiles. Revert them with `git checkout`.
 - **Timeouts or hangs:** raise `ACT_TIMEOUT`, check the last step in
   `act_output.log`, and kill stale containers with
   `docker ps -q --filter name=act- | xargs docker kill`. The first run can
