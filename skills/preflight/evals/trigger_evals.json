@@ -1,0 +1,82 @@
+[
+  {
+    "query": "we're shipping v1.2 of our flutter app tomorrow, are we ready? can you check everything before i submit to the stores",
+    "should_trigger": true
+  },
+  {
+    "query": "run a preflight on this flutter app, I'm about to cut the release branch",
+    "should_trigger": true
+  },
+  {
+    "query": "give me a release checklist for our flutter app before it goes to app store review, and actually check the repo against it",
+    "should_trigger": true
+  },
+  {
+    "query": "before I upload the aab to play console can you make sure the production flavor isn't pointing at staging and the release build isn't debug signed?",
+    "should_trigger": true
+  },
+  {
+    "query": "first time publishing my flutter app to the app store and play store, what am I forgetting? the code is in this repo",
+    "should_trigger": true
+  },
+  {
+    "query": "apple rejected our last build for a missing camera permission string. we resubmit friday, can you look over the whole flutter project so nothing else gets us rejected",
+    "should_trigger": true
+  },
+  {
+    "query": "is this very good cli app ready for launch? flavors, version bump, icons, translations, the works",
+    "should_trigger": true
+  },
+  {
+    "query": "quick go/no-go on the flutter app for tonight's release please, flag anything embarrassing like leaked keys or a version that wasn't bumped",
+    "should_trigger": true
+  },
+  {
+    "query": "we're about to tag 2.3.0 of the mobile app (flutter), can you do a pre-release pass and tell me what would fail store review",
+    "should_trigger": true
+  },
+  {
+    "query": "launch checklist for my flutter app please, I submit to testflight and the play store in the morning",
+    "should_trigger": true
+  },
+  {
+    "query": "I want to publish my dart package to pub.dev this week, can you check it's ready? pana score, changelog, example, all that",
+    "should_trigger": false
+  },
+  {
+    "query": "set up release-please for our flutter monorepo so versions and changelogs get bumped automatically",
+    "should_trigger": false
+  },
+  {
+    "query": "write a github actions workflow that builds the flutter app's ipa and aab on every push to main",
+    "should_trigger": false
+  },
+  {
+    "query": "can you review my latest PR in the flutter app? mostly the new settings screen and its cubit",
+    "should_trigger": false
+  },
+  {
+    "query": "help me write the app store screenshot captions and the promotional text for our flutter app's 2.0 listing",
+    "should_trigger": false
+  },
+  {
+    "query": "about to release v0.4.0 of our dart cli tool on homebrew and pub, can you run a pre-release check on it?",
+    "should_trigger": false
+  },
+  {
+    "query": "our react native app ships tomorrow, can you check the ios and android config is ready for the stores?",
+    "should_trigger": false
+  },
+  {
+    "query": "how do I generate an upload keystore and set up key.properties for signing my flutter app?",
+    "should_trigger": false
+  },
+  {
+    "query": "bump the flutter sdk to 3.35 across the app and packages and fix whatever breaks",
+    "should_trigger": false
+  },
+  {
+    "query": "scan this flutter plugin package for hardcoded secrets and insecure storage before I open-source it",
+    "should_trigger": false
+  }
+]

@@ -1,0 +1,11 @@
+name: ledger
+description: An in-memory ledger that tracks balances in cents and exports them as CSV.
+version: 0.3.0 # x-release-please-version
+publish_to: none
+
+environment:
+  sdk: ^3.6.0
+
+dev_dependencies:
+  lints: ^5.0.0
+  test: ^1.25.0

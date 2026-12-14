@@ -1,0 +1,82 @@
+[
+  {
+    "query": "CI keeps failing after I push, I want to catch it before pushing. can you set something up so the github workflows run on my machine first?",
+    "should_trigger": true
+  },
+  {
+    "query": "set up act in this repo",
+    "should_trigger": true
+  },
+  {
+    "query": "Before you open the PR, run the `test` job from .github/workflows/main.yaml locally and confirm it passes. Don't push until it's green.",
+    "should_trigger": true
+  },
+  {
+    "query": "how do I run github actions locally? I have docker desktop installed on my mac",
+    "should_trigger": true
+  },
+  {
+    "query": "add instructions to AGENTS.md so whatever coding agent works on this repo verifies CI locally before pushing",
+    "should_trigger": true
+  },
+  {
+    "query": "im using nektos/act and the job just hangs forever pulling catthehacker/ubuntu:act-latest on my M2, also the step that needs GITHUB_TOKEN blows up. help",
+    "should_trigger": true
+  },
+  {
+    "query": "I've burned like 15 commits named 'fix ci' today on very_good_widgets because the analyze step only fails on the runner. Is there a way to iterate on the workflow without pushing every time?",
+    "should_trigger": true
+  },
+  {
+    "query": "our ci.yaml has a matrix on flutter-version (3.27.0, 3.29.0). run just the 3.29.0 leg of the build job locally with act and tell me if it passes",
+    "should_trigger": true
+  },
+  {
+    "query": "can you dry-run the release workflow on my machine to check the yaml changes I made actually work, before I merge to main",
+    "should_trigger": true
+  },
+  {
+    "query": "scripts/act/run-act.sh is already in the repo. use it to check the lint job still passes after my refactor of lib/src/parser.dart",
+    "should_trigger": true
+  },
+  {
+    "query": "write a new github actions workflow for this dart package that runs dart analyze, dart format --set-exit-if-changed and dart test on every PR",
+    "should_trigger": false
+  },
+  {
+    "query": "here's the log from the failed run on github: 'Error: Process completed with exit code 1' right after the flutter test step, 3 golden tests failed. what's wrong with my tests?",
+    "should_trigger": false
+  },
+  {
+    "query": "write a Dockerfile and docker-compose.yml for our dart_frog backend so i can run it with postgres locally",
+    "should_trigger": false
+  },
+  {
+    "query": "set up a pre-commit hook that runs dart format and dart analyze before every commit, ideally with lefthook",
+    "should_trigger": false
+  },
+  {
+    "query": "how do I add a secret to my github repo's actions settings and reference it in a workflow as an env var",
+    "should_trigger": false
+  },
+  {
+    "query": "my github actions run on main took 25 minutes, can you add caching for pub dependencies and the flutter sdk to .github/workflows/ci.yaml to speed it up",
+    "should_trigger": false
+  },
+  {
+    "query": "docker daemon won't start on my mac after the update, 'Cannot connect to the Docker daemon at unix:///var/run/docker.sock'. how do i fix it",
+    "should_trigger": false
+  },
+  {
+    "query": "just run the tests locally for me with flutter test --coverage and tell me what fails",
+    "should_trigger": false
+  },
+  {
+    "query": "re-run the failed jobs on PR #142, i think it was a flaky network thing on the runner",
+    "should_trigger": false
+  },
+  {
+    "query": "should we use github actions or codemagic for building and shipping our flutter ios app? pros and cons",
+    "should_trigger": false
+  }
+]

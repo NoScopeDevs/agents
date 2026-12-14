@@ -1,0 +1,23 @@
+name: geo_beacon
+description: Scan for nearby BLE beacons and report their distance.
+version: 1.4.2
+homepage: https://github.com/example/geo_beacon
+
+environment:
+  sdk: ^3.5.0
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  pigeon: ^22.4.0
+
+flutter:
+  plugin:
+    platforms:
+      ios:
+        pluginClass: GeoBeaconPlugin

@@ -1,0 +1,82 @@
+[
+  {
+    "query": "very_good_cli handles its update checks really nicely. can you look at how they do it and tell me what we could take for our own dart cli in packages/forge_cli?",
+    "should_trigger": true
+  },
+  {
+    "query": "steal the good parts of how supabase-flutter structures its auth client and apply them to our packages/auth_client",
+    "should_trigger": true
+  },
+  {
+    "query": "I cloned felangel/bloc into ~/src/bloc. what does their CI and release setup do that ours doesn't, and is any of it worth copying here?",
+    "should_trigger": true
+  },
+  {
+    "query": "what can we take from the riverpod repo's testing utilities? our test/helpers folder is a mess",
+    "should_trigger": true
+  },
+  {
+    "query": "How does the flutter/packages repo manage its per-package changelogs and version checks, and should we do the same in our monorepo?",
+    "should_trigger": true
+  },
+  {
+    "query": "use ../legacy_app as a reference: it had a really solid error-reporting layer. figure out which bits are worth bringing into this new app and make me a plan",
+    "should_trigger": true
+  },
+  {
+    "query": "borrow ideas from https://github.com/invertase/melos for how we lint our workspace, then open small stacked PRs for whatever we agree on",
+    "should_trigger": true
+  },
+  {
+    "query": "our teammate's side project at github.com/acme/rally has a nice feature-flag setup. learn from it and turn the parts we want into a github epic with sub-issues",
+    "should_trigger": true
+  },
+  {
+    "query": "Compare how dio and http handle retries and interceptors, pick the patterns that fit our api_client package, and walk me through each before changing anything.",
+    "should_trigger": true
+  },
+  {
+    "query": "the go_router example app has a clean way of doing auth redirects. can we copy that approach into lib/app/router.dart?",
+    "should_trigger": true
+  },
+  {
+    "query": "add the dio package to our api_client and replace the http calls in lib/src/api_client.dart",
+    "should_trigger": false
+  },
+  {
+    "query": "fork github.com/acme/rally into our org and set up the upstream remote so I can pull their changes",
+    "should_trigger": false
+  },
+  {
+    "query": "review this PR for our checkout flow and tell me what to improve before I merge",
+    "should_trigger": false
+  },
+  {
+    "query": "explain how riverpod's ref.watch works under the hood, I keep getting rebuild loops",
+    "should_trigger": false
+  },
+  {
+    "query": "copy lib/widgets/date_picker.dart from ../legacy_app into this project as is, and fix the imports",
+    "should_trigger": false
+  },
+  {
+    "query": "which state management package should we use for a new flutter app, bloc or riverpod? pros and cons",
+    "should_trigger": false
+  },
+  {
+    "query": "cherry-pick commit 3f2a9c1 from the release/2.3 branch onto main",
+    "should_trigger": false
+  },
+  {
+    "query": "write a plan doc for migrating our app from provider to bloc, phases and risks",
+    "should_trigger": false
+  },
+  {
+    "query": "audit our pubspec.yaml dependencies and tell me which ones are outdated or discontinued",
+    "should_trigger": false
+  },
+  {
+    "query": "is it legal for us to reuse code from an MIT-licensed repo in our closed-source app? what attribution do we need",
+    "should_trigger": false
+  }
+]

@@ -1,6 +1,6 @@
 # Flutter catalog
 
-Read this file only for Flutter apps and Flutter packages. The Dart catalog in [dart.md](dart.md) applies to them too.
+For Flutter apps and packages only. The Dart catalog in [dart.md](dart.md) applies too.
 
 ## Contents
 
@@ -28,7 +28,7 @@ Read this file only for Flutter apps and Flutter packages. The Dart catalog in [
 
 ## Very Good Ventures picks
 
-When a project hasn't chosen yet, recommend these.
+When the project hasn't chosen yet.
 
 | Need               | Pick                                                          |
 | ------------------ | ------------------------------------------------------------- |
@@ -62,7 +62,7 @@ on<SearchQueryChanged>(
 
 ## Competing packages
 
-Read the project's `pubspec.yaml` before recommending anything in this table. When the project uses a competitor, recommend within it and name the conflict in the report. Never propose a switch as part of a feature: it's a migration, and only the user starts one.
+When the project uses a competitor, recommend within it and name the conflict. Never propose a switch.
 
 | Area             | VGV pick               | Competitors                                            | When the project uses a competitor                                    |
 | ---------------- | ---------------------- | ------------------------------------------------------ | --------------------------------------------------------------------- |
@@ -79,7 +79,7 @@ Read the project's `pubspec.yaml` before recommending anything in this table. Wh
 
 ## Flutter Favorites by need
 
-The Flutter team reviews [Flutter Favorites](https://pub.dev/packages?q=is%3Aflutter-favorite) for quality. Packages from the flutter.dev publisher are first-party.
+[Flutter Favorites](https://pub.dev/packages?q=is%3Aflutter-favorite) are quality-reviewed by the Flutter team; flutter.dev packages are first-party.
 
 | Need                           | Package                                     | Publisher                        |
 | ------------------------------ | ------------------------------------------- | -------------------------------- |
@@ -105,4 +105,4 @@ The Flutter team reviews [Flutter Favorites](https://pub.dev/packages?q=is%3Aflu
 | Firebase                       | `firebase_core` and the `firebase_*` family | firebase.google.com              |
 | Pick images from the gallery   | `image_picker`                              | flutter.dev (not a Favorite)     |
 
-Check a package's platform support on pub.dev against the platforms the app ships to before recommending it. A plugin missing one of them is a con, or a skip.
+Check platform support on pub.dev against the platforms the app ships to. A plugin missing one is a con, or a skip.

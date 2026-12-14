@@ -1,0 +1,21 @@
+name: field_notes
+description: Offline-first note taking for field inspectors.
+publish_to: none
+version: 2.3.0+41
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  path_provider: ^2.1.5
+  shared_preferences: ^2.3.3
+  url_launcher: ^6.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

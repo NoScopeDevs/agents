@@ -1,0 +1,82 @@
+[
+  {
+    "query": "our packages/camera_kit plugin has like 40 invokeMethod calls with Map<String, dynamic> args and the kotlin side keeps drifting from dart. can you move it to pigeon?",
+    "should_trigger": true
+  },
+  {
+    "query": "I'm on the plugin team and we just got told to replace all MethodChannel string dispatch in flutter_nfc (android/ and ios/Classes) with something type safe. where do I start?",
+    "should_trigger": true
+  },
+  {
+    "query": "add pigeon to my flutter plugin at ~/work/geofence_plugin, just the setup + a messages.dart with one HostApi for startMonitoring/stopMonitoring",
+    "should_trigger": true
+  },
+  {
+    "query": "the location updates in packages/tracker/lib/src/tracker.dart still go over a hand-rolled EventChannel sending maps. we use pigeon for everything else, convert the stream too",
+    "should_trigger": true
+  },
+  {
+    "query": "we have a federated plugin (wallet, wallet_platform_interface, wallet_android, wallet_ios). which packages should the pigeon definition file live in if we migrate off method channels?",
+    "should_trigger": true
+  },
+  {
+    "query": "after moving to pigeon my swift code won't compile: 'throw FlutterError(code: ...)' says FlutterError does not conform to Error. what am I supposed to throw from the HostApi impl?",
+    "should_trigger": true
+  },
+  {
+    "query": "the native side of my plugin calls channel.invokeMethod(\"onScanResult\", map) to push results to dart. how do I do that with pigeon instead?",
+    "should_trigger": true
+  },
+  {
+    "query": "video_player-style plugin, each texture has its own channel 'my_video/$textureId'. how do we keep separate instances when we port it to pigeon?",
+    "should_trigger": true
+  },
+  {
+    "query": "our plugin targets android, ios, macos, windows and linux. I need the pigeon options block for all of them plus how to register the generated api in the C++ and GObject plugin files",
+    "should_trigger": true
+  },
+  {
+    "query": "is it worth moving my small flutter plugin (3 methods, kotlin + swift) from MethodChannel to pigeon, and what would the dart definition look like?",
+    "should_trigger": true
+  },
+  {
+    "query": "I need to call a C library (libsodium) from dart in my flutter app. set up ffigen and the bindings config for me",
+    "should_trigger": false
+  },
+  {
+    "query": "in our app (not a plugin) I just need MainActivity.kt to answer one MethodChannel call 'getDeviceName' so the settings screen can show it. quick and dirty, no extra packages",
+    "should_trigger": false
+  },
+  {
+    "query": "getting MissingPluginException(No implementation found for method share on channel plugins.flutter.io/share) only on release builds of my app, how do I fix it?",
+    "should_trigger": false
+  },
+  {
+    "query": "migrate the ios side of my flutter plugin from cocoapods to swift package manager, it has a podspec in ios/ and a couple of resources",
+    "should_trigger": false
+  },
+  {
+    "query": "how do I use the battery_plus plugin to show the battery level in my flutter app and update it when charging starts?",
+    "should_trigger": false
+  },
+  {
+    "query": "build_runner keeps regenerating my json_serializable .g.dart files and it's slow, can I limit it to lib/models?",
+    "should_trigger": false
+  },
+  {
+    "query": "use jnigen to generate dart bindings for the android WorkManager API so I can call it directly from dart without any channels",
+    "should_trigger": false
+  },
+  {
+    "query": "write a platform view in my flutter plugin that embeds a native MKMapView on iOS and a MapView on android",
+    "should_trigger": false
+  },
+  {
+    "query": "scaffold a brand new flutter plugin package called haptics_kit with android and ios support using very good cli",
+    "should_trigger": false
+  },
+  {
+    "query": "replace the Map<String, dynamic> responses in lib/data/api_client.dart with typed models, it's just REST json from our backend",
+    "should_trigger": false
+  }
+]

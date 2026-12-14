@@ -2,9 +2,6 @@
 
 ## Roles
 
-Read every signal before picking a role. The packages that depend on it win
-when signals disagree.
-
 | Role              | Signals                                                                                                                         | Place                                        |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
 | App               | `publish_to: none`, `lib/main.dart` (or `lib/main_<flavor>.dart`), platform folders (`android/`, `ios/`, `web/`, `macos/`, ...) | `apps/`                                      |
@@ -176,10 +173,6 @@ the package:
 - [packages/habit_cli](packages/habit_cli/AGENTS.md)
 ```
 
-Pair each package file the way the root is paired: a `CLAUDE.md` symlink to
-`AGENTS.md`, or a `CLAUDE.md` holding `@AGENTS.md`. Claude Code reads only
-`CLAUDE.md`, and loads a nested one when it works on files in that folder.
-
 What belongs where:
 
 | Root file                                     | Package file                                       |
@@ -191,7 +184,7 @@ What belongs where:
 
 ## What a move touches
 
-Search for the old path and the old relative paths before and after moving:
+Search for the old path and old relative paths before and after moving:
 
 ```sh
 rg -n -F 'apps/mobile/packages/date_utils' .

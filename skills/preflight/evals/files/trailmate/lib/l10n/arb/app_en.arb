@@ -1,0 +1,16 @@
+{
+  "@@locale": "en",
+  "counterAppBarTitle": "Counter",
+  "recordHikeTitle": "Record a hike",
+  "recordHikeIdle": "Tap start to begin tracking",
+  "recordHikeAt": "You are at {lat}, {lng}",
+  "@recordHikeAt": {
+    "placeholders": {
+      "lat": { "type": "double" },
+      "lng": { "type": "double" }
+    }
+  },
+  "startHikeButton": "Start",
+  "addPhotoButton": "Add photo",
+  "locationDeniedMessage": "TrailMate needs your location to record a hike."
+}

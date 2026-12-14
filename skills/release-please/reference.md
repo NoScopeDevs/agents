@@ -1,70 +1,15 @@
 # Release Please — Reference Templates
 
-Copy-paste templates for all files needed to set up release-please.
+Templates for the layout in [SKILL.md](SKILL.md#required-layout). They use
+`app` as the component; replace it with yours.
 
-Every component has its own folder, and the workflow is always
-`release.yaml`:
+## Workflow with a path filter
 
-```text
-.github/
-├── release_please/
-│   └── <component>/
-│       ├── config.json
-│       └── manifest.json
-└── workflows/
-    └── release.yaml
-```
-
-The templates use `app` as the component; replace it with yours. Every
-Release PR is titled `chore(<component>): vX.Y.Z`, such as
-`chore(app): v1.2.0`.
-
----
-
-## GitHub Actions workflow
-
-### `.github/workflows/release.yaml` (general)
+The `release.yaml` workflow is in [SKILL.md](SKILL.md#1-create-the-workflow).
+To keep a docs site or other folder from triggering a Release PR, filter its
+paths:
 
 ```yaml
-name: release
-
-concurrency:
-  group: release
-  cancel-in-progress: false
-
-on:
-  push:
-    branches:
-      - main
-
-permissions:
-  contents: write
-  issues: write
-  pull-requests: write
-
-jobs:
-  release:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: googleapis/release-please-action@v5
-        with:
-          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
-          config-file: .github/release_please/app/config.json
-          manifest-file: .github/release_please/app/manifest.json
-```
-
-### `.github/workflows/release.yaml` (with path filter — Dart/Flutter)
-
-Useful when the repository also has a docs site or other sub-directories
-that should not trigger a release PR on every push:
-
-```yaml
-name: release
-
-concurrency:
-  group: release
-  cancel-in-progress: false
-
 on:
   push:
     branches:
@@ -73,28 +18,13 @@ on:
       - "**"
       - "!.github/workflows/site.yaml"
       - "!site/**"
-
-permissions:
-  contents: write
-  issues: write
-  pull-requests: write
-
-jobs:
-  release:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: googleapis/release-please-action@v5
-        with:
-          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
-          config-file: .github/release_please/app/config.json
-          manifest-file: .github/release_please/app/manifest.json
 ```
-
----
 
 ## Config file
 
-### `.github/release_please/app/config.json` (general)
+All templates go in `.github/release_please/<component>/config.json`.
+
+### General
 
 ```json
 {
@@ -119,19 +49,15 @@ jobs:
 }
 ```
 
-### `.github/release_please/app/config.json` (Dart/Flutter package)
+### Dart/Flutter package
+
+Add `changelog-sections` and `pull-request-header` from the general template.
+Remove `extra-files` if the package has no version constant; each extra file
+needs an `x-release-please-version` marker.
 
 ```json
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
-  "changelog-sections": [
-    { "type": "feat", "section": "Features" },
-    { "type": "fix", "section": "Bug Fixes" },
-    { "type": "refactor", "section": "Refactors" },
-    { "type": "chore", "section": "Miscellaneous Chores" },
-    { "type": "docs", "section": "Docs" }
-  ],
-  "pull-request-header": ":rotating_light: There are changes ready for release :rocket:\n\nℹ Merge this PR once the team confirms the release is ready.\n",
   "packages": {
     ".": {
       "release-type": "dart",
@@ -147,10 +73,10 @@ jobs:
 }
 ```
 
-> Remove `"extra-files"` if your package does not expose a version constant.
-> Each extra file needs a `x-release-please-version` marker (see below).
+### Flutter app in a workspace
 
-### `.github/release_please/app/config.json` (Flutter app in a workspace)
+Mark the app's version line with `# x-release-please-version` (see
+[SKILL.md](SKILL.md#flutter-apps)).
 
 ```json
 {
@@ -171,22 +97,13 @@ jobs:
 }
 ```
 
-With the marker on the version line of the app:
+## Monorepo
 
-```yaml
-version: 0.1.0 # x-release-please-version
-```
+One folder per component, each with its own config, manifest, Release PR,
+tag, and changelog. Each `manifest.json` starts as `{}` (never released) and
+lists only its own package, keyed by its path (`"packages/api": "0.3.0"`).
 
-> The marker replaces the whole version, so keep `+build` out of it and pass
-> `--build-number` when building.
-
-### Monorepo
-
-One folder per component under `.github/release_please/`, each with its own
-Release PR, tag, and changelog. Never list several components in one
-config.
-
-#### App and API
+### App and API
 
 An app at the root and an API in `packages/api`, tagged `app-v0.2.0` and
 `api-v0.3.0`.
@@ -235,8 +152,6 @@ An app at the root and an API in `packages/api`, tagged `app-v0.2.0` and
 }
 ```
 
-Each `manifest.json` starts as `{}` and only lists its own package.
-
 `.github/workflows/release.yaml`, one step per config in the same job:
 
 ```yaml
@@ -259,24 +174,19 @@ jobs:
           manifest-file: .github/release_please/api/manifest.json
 ```
 
-#### Dart package and docs site
+### Dart package and docs site
 
 A pub.dev package at the root, tagged `v1.2.0` so `pub_publish.yaml` matches
-it, and a docs site in `site/`, tagged `site-v1.2.0`.
+it, and a docs site in `site/`, tagged `site-v1.2.0`. The workflow runs one
+step per config, as above. Manifests: `{ ".": "1.2.0" }` and
+`{ "site": "1.2.0" }`.
 
-`.github/release_please/my_package/config.json`:
+`.github/release_please/my_package/config.json` (add `changelog-sections` and
+`pull-request-header` from the general template):
 
 ```json
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
-  "changelog-sections": [
-    { "type": "feat", "section": "Features" },
-    { "type": "fix", "section": "Bug Fixes" },
-    { "type": "refactor", "section": "Refactors" },
-    { "type": "chore", "section": "Miscellaneous Chores" },
-    { "type": "docs", "section": "Docs" }
-  ],
-  "pull-request-header": ":rotating_light: There are changes ready for release :rocket:\n\nℹ Merge this PR once the team confirms the release is ready.\n",
   "label": "autorelease: pending,release: my_package",
   "packages": {
     ".": {
@@ -312,61 +222,10 @@ it, and a docs site in `site/`, tagged `site-v1.2.0`.
 }
 ```
 
-The workflow runs one step per config, as above, with
-`.github/release_please/my_package/` and `.github/release_please/site/`.
+## pub.dev publish workflow
 
----
-
-## Manifest file
-
-### `.github/release_please/app/manifest.json` (already released)
-
-```json
-{
-  ".": "0.1.0"
-}
-```
-
-A sub-package's manifest uses its path as the key, such as
-`.github/release_please/site/manifest.json`:
-
-```json
-{
-  "site": "0.1.0"
-}
-```
-
-> Each manifest only lists its own component, with its last released version. For a package that was never
-> released, start with `{}` and set `"initial-version"` in the config.
-> Release Please updates this file automatically after each release. Do not
-> edit it manually unless you need to correct a version that got out of sync.
-
-### `bootstrap-sha` (first run on an existing repository)
-
-Add it at the top level of the config so the first Release PR only lists
-commits after it. Use the full SHA of the commit before the first one to
-include. Delete it once the first Release PR is merged.
-
-```json
-{
-  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
-  "bootstrap-sha": "<full commit sha>",
-  "packages": {
-    ".": {
-      "release-type": "dart",
-      "initial-version": "0.1.0"
-    }
-  }
-}
-```
-
----
-
-## pub.dev publish workflow (Dart/Flutter)
-
-### `.github/workflows/pub_publish.yaml`
-
-Triggered automatically when release-please creates a version tag:
+`.github/workflows/pub_publish.yaml`, started by the release tag. Pin `sdk`
+to a version (`"3.5.0"`) for reproducible builds.
 
 ```yaml
 name: pub_publish
@@ -398,16 +257,10 @@ jobs:
         run: dart pub publish --force
 ```
 
-> To pin a specific Dart SDK version (recommended for reproducibility),
-> replace `sdk: stable` with the version string, for example `sdk: "3.5.0"`.
-
----
-
 ## PR title check
 
-### `.github/workflows/semantic_pull_request.yaml`
-
-Runs only when the title can change, not on every push to the PR:
+`.github/workflows/semantic_pull_request.yaml`. It runs only when the title
+can change. Make it a required check in the branch rules.
 
 ```yaml
 name: semantic_pull_request
@@ -429,46 +282,16 @@ jobs:
     uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/semantic_pull_request.yml@v2
 ```
 
-> Make the check required in the branch rules.
-
----
-
 ## PAT (Personal Access Token)
 
-The workflow falls back to `GITHUB_TOKEN`, which opens the Release PR and
-creates the tag. GitHub starts no workflow from what that token creates, so:
-
-- the checks don't run on the Release PR
-- a workflow triggered by the release tag (like `pub_publish.yaml`) never
-  starts
-
-To get either one, set the `RELEASE_PLEASE_TOKEN` secret to a fine-grained
-PAT scoped to the repository, with these permissions:
+Set `RELEASE_PLEASE_TOKEN` to a fine-grained PAT scoped to the repository
+(a classic PAT needs the `repo` scope):
 
 | Permission    | Access       | Why                              |
 | ------------- | ------------ | -------------------------------- |
 | Contents      | Read & write | Push the release branch, tags    |
 | Pull requests | Read & write | Open and update Release PRs      |
 | Issues        | Read & write | Manage the `autorelease:` labels |
-
-A classic PAT needs the `repo` scope.
-
----
-
-## version.dart pattern (Dart/Flutter CLI tools)
-
-If your package exposes a version constant, create `lib/src/version.dart`:
-
-```dart
-/// The current version of the package.
-const packageVersion = '0.1.0'; // x-release-please-version
-```
-
-Add it to `extra-files` in `.github/release_please/<component>/config.json`. release-please
-updates the version on the marked line on every release, and leaves any line
-without the marker untouched.
-
----
 
 ## Release PR lifecycle labels
 
@@ -478,10 +301,8 @@ without the marker untouched.
 | `autorelease: tagged`    | Release PR was merged; tag was created                      |
 | `autorelease: published` | GitHub Release was published (set by your publish workflow) |
 
-If a `autorelease: pending` label is stuck on a closed PR, remove it
-manually and re-run the `release` workflow to unblock future releases.
-
----
+If `autorelease: pending` is stuck on a closed PR, remove it manually and
+re-run the `release` workflow.
 
 ## Useful links
 

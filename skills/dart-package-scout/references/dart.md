@@ -1,6 +1,6 @@
 # Dart catalog
 
-Packages and SDK libraries that solve generic problems, grouped by need. Every package here comes from the dart.dev, tools.dart.dev, or google.dev publishers unless the entry says otherwise. Check that an API exists in the version the project resolves before showing it in a snippet.
+Grouped by need. Packages are from dart.dev, tools.dart.dev, or google.dev unless noted. Check that an API exists in the version the project resolves before showing it in a snippet.
 
 ## Contents
 
@@ -20,8 +20,6 @@ Packages and SDK libraries that solve generic problems, grouped by need. Every p
 - [Don't recommend](#dont-recommend)
 
 ## Signs in code
-
-Hand-written patterns to look for in a diff, and what replaces each one.
 
 | Pattern in the code                                                        | Use                                                                |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------ |
@@ -58,8 +56,6 @@ Hand-written patterns to look for in a diff, and what replaces each one.
 
 ## The SDK first
 
-The SDK needs no dependency, so check it before any package.
-
 | Need                                            | API                                                                            |
 | ----------------------------------------------- | ------------------------------------------------------------------------------ |
 | First, last, or single item or `null`           | `firstOrNull`, `lastOrNull`, `singleOrNull`, `elementAtOrNull` (`dart:core`)   |
@@ -80,7 +76,7 @@ The SDK needs no dependency, so check it before any package.
 
 ## Collections
 
-**`collection`** (dart.dev). Almost every project already has it in `pubspec.lock`, because Flutter and most packages depend on it.
+**`collection`** (dart.dev). Almost always already in `pubspec.lock` through Flutter or other packages.
 
 - `groupListsBy`, `groupBy`, `firstWhereOrNull`, `sortedBy`, `sortedByCompare`, `slices`, `mapIndexed`, `whereNot`, `sum`, `average`, `maxOrNull`, `minBy`, `maxBy`
 - `ListEquality`, `SetEquality`, `MapEquality`, `DeepCollectionEquality`
@@ -109,7 +105,7 @@ final total = cart.items.map((item) => item.price).sum;
 
 ## Async and streams
 
-**`async`** (dart.dev). Also usually in `pubspec.lock` already.
+**`async`** (dart.dev). Usually already in `pubspec.lock`.
 
 - `AsyncMemoizer`: run an async function once and share its result.
 - `AsyncCache`: cache an async result for a `Duration`, or until `invalidate()`.
@@ -122,7 +118,7 @@ final _profile = AsyncCache<Profile>(const Duration(minutes: 5));
 Future<Profile> profile() => _profile.fetch(_api.fetchProfile);
 ```
 
-**`stream_transform`** (tools.dart.dev): `debounce`, `throttle`, `audit`, `buffer`, `switchMap`, `combineLatest`, `startWith`, `takeUntil`, `scan`, `concurrentAsyncMap`. It covers what most apps take `rxdart` for, as extension methods on `Stream`, without new stream types.
+**`stream_transform`** (tools.dart.dev): `debounce`, `throttle`, `audit`, `buffer`, `switchMap`, `combineLatest`, `startWith`, `takeUntil`, `scan`, `concurrentAsyncMap`. Covers what most apps take `rxdart` for, as `Stream` extension methods.
 
 ```dart
 queries
@@ -139,7 +135,7 @@ final thumbnails = await Future.wait(
 );
 ```
 
-**`retry`** (google.dev, from dart-neats): retries with exponential backoff and jitter. See the example in the SKILL.md report.
+**`retry`** (google.dev, from dart-neats): retries with exponential backoff and jitter. Example in the SKILL.md report template.
 
 **`stream_channel`** (tools.dart.dev): a two-way channel with a stream and a sink, such as a socket or an isolate.
 
@@ -240,11 +236,11 @@ Never write cryptography by hand. Recommend include even for a single call site.
 - **`build_runner`** (tools.dart.dev): runs the generators.
 - **`code_builder`**, **`source_gen`** (tools.dart.dev): writing a generator of your own.
 
-Generated JSON code is worth it when a project has more than a few models, or deeply nested ones. For two or three flat models, hand-written `fromJson` is fine: recommend skip.
+Worth it for more than a few models, or deeply nested ones. For two or three flat models, recommend skip.
 
 ## Testing
 
-All dev dependencies (`dev:` prefix in the `pub` tool).
+All dev dependencies (`dev:` prefix).
 
 | Need                                 | Package               | Publisher                |
 | ------------------------------------ | --------------------- | ------------------------ |
@@ -259,20 +255,15 @@ Use `mocktail` over `mockito` unless the project already uses `mockito`.
 
 ## dart-neats
 
-[google/dart-neats](https://github.com/google/dart-neats) holds small packages from Google, published under google.dev.
+[google/dart-neats](https://github.com/google/dart-neats): small Google packages under google.dev. Also listed above: `retry` (async), `sanitize_html` and `pem` (security), `safe_url_check` and `http_methods` (HTTP).
 
 | Package              | Use it for                                                    |
 | -------------------- | ------------------------------------------------------------- |
-| `retry`              | Retries with exponential backoff                              |
-| `sanitize_html`      | Clean HTML from users                                         |
 | `canonical_json`     | JSON with one byte form per value, for hashing and signatures |
 | `chunked_stream`     | Read a byte stream in chunks of a set size                    |
 | `neat_cache`         | Cache with a Redis or in-memory backend, for servers          |
 | `neat_periodic_task` | Periodic jobs on a server that don't overlap and stop cleanly |
-| `safe_url_check`     | Check a URL from a user without reaching private networks     |
-| `pem`                | PEM encoding                                                  |
 | `slugid`             | Short URL-safe unique IDs                                     |
-| `http_methods`       | HTTP method names                                             |
 | `acyclic_steps`      | Steps with dependencies that run in order, once each          |
 
 ```dart
@@ -287,7 +278,7 @@ scheduler.start();
 
 ## quiver
 
-**`quiver`** (google.dev) predates much of the SDK and `collection`. Recommend it only for what nothing else covers:
+**`quiver`** (google.dev) predates much of the SDK and `collection`. Recommend it only for:
 
 - `LruMap`: a map with a size limit that drops the least recently used entry.
 - `ListMultimap`, `SetMultimap`: many values per key, with `add` and `remove` per value.
@@ -301,7 +292,7 @@ Future<SearchResult> search(String query) async =>
     _recent[query] ??= await _api.search(query);
 ```
 
-Use something else for the rest of quiver:
+For the rest of quiver:
 
 | quiver                          | Use instead                               |
 | ------------------------------- | ----------------------------------------- |

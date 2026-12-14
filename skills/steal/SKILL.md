@@ -18,11 +18,9 @@ allowed-tools: Bash Read Write
 
 # Steal
 
-> Good artists copy, great artists steal.
-
-Copying brings over another project's code, names, and quirks. Stealing
-takes the idea behind it and rebuilds it so it looks like it was always
-part of your project. This skill does the second.
+Take the idea behind another project's pattern and rebuild it so it looks
+like it was always part of this project. Never copy its code, names, or
+quirks.
 
 The project you run it in is the **target**. The projects you learn from are
 the **sources**. Change only the target, and only after the user approves.
@@ -43,13 +41,12 @@ STEAL_DIR="$(mktemp -d)"
 gh repo clone owner/repo "$STEAL_DIR/repo" -- --depth 50
 ```
 
-Use `--depth 50`, not 1: Phase 4 reads recent history to check that a
-pattern is alive. Treat sources as read-only.
+Use `--depth 50`, not 1: Phase 4 reads recent history. Treat sources as
+read-only.
 
 ## Phase 2: Learn the target first
 
-Before reading any source, learn the target well enough to tell what it
-already does and what would fit:
+Before reading any source, learn what the target already does:
 
 - `AGENTS.md`, `CLAUDE.md`, `README.md`, contributing docs
 - manifests (`pubspec.yaml`, `package.json`, …), lint and format config
@@ -57,7 +54,7 @@ already does and what would fit:
 - recent `git log` for commit style and how changes are usually sized
 
 Write down a short profile: stack, conventions, what is already solved,
-and obvious gaps. Every later judgment depends on it.
+and obvious gaps.
 
 ## Phase 3: Scan the sources
 
@@ -72,38 +69,33 @@ categories and stop at the strongest few per category:
 | Docs & agents | `AGENTS.md`, ADRs, templates, skills, contributor guides       |
 | DX            | scripts, Makefiles, codegen, local setup, hooks                |
 
-A candidate is worth noting when it solves a problem the target has (or
-will soon have) and the target doesn't already solve it as well. Skip
-anything tied to the source's own domain, tiny style preferences, and
-patterns the target's stack can't use.
+Note a candidate only when it solves a problem the target has (or will
+soon have) better than the target does now. Skip domain-specific code,
+tiny style preferences, and patterns the target's stack can't use.
 
 ## Phase 4: Judge each candidate
 
-A pattern that is popular in the source is not always well built. Before
-showing it to the user, review the source's version the way you would
-review a PR: use the `code-review-and-quality` skill when it is available,
-or check the same things by hand:
+Before showing a pattern, review the source's version like a PR (use the
+`code-review-and-quality` skill when available) for:
 
 - **Correct:** does it work, including edge cases and failure paths?
 - **Alive:** is it used, tested, and touched in recent history
   (`git log -- <path>`), or is it half-abandoned?
 - **Simple:** is the complexity worth what it gives?
-- **Fit:** does it suit the target's stack, conventions, and size? A
-  pattern built for a 200-package monorepo can be wrong for a single
-  package.
+- **Fit:** does it suit the target's stack, conventions, and size?
 - **Cost:** how many files does adopting it touch, and what does it need
   first?
 
 Drop the weak ones. Keep a shortlist of about 8 at most (fewer with a focus)
 and order it by value to the target, cheapest first among equals.
 
-Check the source's license. Taking an idea is fine under any license, but
-copying a substantial block of code is not. Plan to rewrite, not paste.
+Check the source's license: ideas are fine under any license, substantial
+blocks of code are not. Plan to rewrite, not paste.
 
 ## Phase 5: Walk the user through each pattern
 
-This is the core of the skill. The user decides here, so give them enough to
-judge how the change fits, not a summary to skim.
+This is the core of the skill: give the user enough to judge the fit, not a
+summary to skim. Write nothing (plan, issue, PR) before this walkthrough.
 
 First show the shortlist as a one-line-per-pattern overview. Then present
 the patterns **one at a time**, each in this shape:
@@ -134,12 +126,11 @@ the patterns **one at a time**, each in this shape:
 Keep, drop, or change?
 ````
 
-Use code snippets on both sides. They show the fit much better than prose.
-Naming the source and its paths is fine here: the walkthrough is where the
-user checks that the pattern is real and well built.
+Always show code on both sides. Naming the source and its paths is fine
+here, and only here.
 
-Wait for an answer before the next pattern. Record each decision, plus any
-changes the user asks for. If the user changes a pattern, update the
+Never batch patterns into one message. Wait for an answer before the next
+one and record each decision. If the user changes a pattern, update the
 "fits here" sketch and confirm it before moving on.
 
 When the walkthrough ends, show the list of kept patterns with their
@@ -148,7 +139,7 @@ named one.
 
 ## Phase 6: Produce the output
 
-Offer these, and produce only what the user picks:
+Produce only what the user picks:
 
 1. **Plan doc:** a local Markdown file, split into atomic tasks with
    dependencies, blockers, and parallel/stacked marked.
@@ -163,8 +154,6 @@ anything.
 
 ### Keep every change small
 
-Patterns are separate decisions, so keep them separate in every output:
-
 - Each kept pattern becomes one or more tasks. Never merge two patterns into
   one task, issue, or PR.
 - Split a pattern into several tasks when one PR would be hard to review
@@ -176,10 +165,9 @@ Patterns are separate decisions, so keep them separate in every output:
 
 ### Write as the target, never as the source
 
-Artifacts must read as the target's own design. No artifact, whether plan,
-issue, PR title or body, commit message, code comment, or file name, may
-name, link to, or credit a source. That means no "inspired by", "like X
-does", "ported from", or "found while reviewing Y".
+No artifact (plan, issue, PR title or body, commit message, code comment,
+file name) may name, link to, or credit a source: no "inspired by", "like
+X does", "ported from", or "found while reviewing Y".
 
 - Describe each change by the target's problem and the chosen solution.
 - Rewrite snippets with target names, paths, and conventions. Never paste
@@ -196,13 +184,3 @@ does", "ported from", or "found while reviewing Y".
 
 Remove the temp clones (`rm -rf "$STEAL_DIR"`), then tell the user where the
 output is (file path, epic URL, or PR URLs).
-
-## Red flags
-
-- Writing a plan, issue, or PR before the user has walked through the
-  patterns
-- Presenting several patterns in one message and asking for one answer
-- Recommending a pattern without reading its source code and history
-- One task, issue, or PR that covers two patterns
-- Any source name, link, or "inspired by" in an artifact
-- Large blocks of source code copied into the target

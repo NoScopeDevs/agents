@@ -1,0 +1,11 @@
+name: geo_beacon_example
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  geo_beacon:
+    path: ../
