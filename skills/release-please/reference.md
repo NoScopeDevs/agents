@@ -53,7 +53,11 @@ All templates go in `.github/release_please/<component>/config.json`.
 
 Add `changelog-sections` and `pull-request-header` from the general template.
 Remove `extra-files` if the package has no version constant; each extra file
-needs an `x-release-please-version` marker.
+needs an `x-release-please-version` marker. `${component}` is empty when
+`include-component-in-tag` is `false`, so the pattern holds the name. When
+the repo holds only this package, drop `component` and `component-no-space`
+and use `"chore: v${version}"`
+([single package](SKILL.md#required-layout)).
 
 ```json
 {
@@ -63,7 +67,7 @@ needs an `x-release-please-version` marker.
       "release-type": "dart",
       "component": "app",
       "include-component-in-tag": false,
-      "pull-request-title-pattern": "chore(${component}): v${version}",
+      "pull-request-title-pattern": "chore(app): v${version}",
       "component-no-space": true,
       "changelog-path": "CHANGELOG.md",
       "extra-files": ["lib/src/version.dart"]
@@ -193,7 +197,7 @@ step per config, as above. Manifests: `{ ".": "1.2.0" }` and
       "release-type": "dart",
       "component": "my_package",
       "include-component-in-tag": false,
-      "pull-request-title-pattern": "chore(${component}): v${version}",
+      "pull-request-title-pattern": "chore(my_package): v${version}",
       "component-no-space": true,
       "changelog-path": "CHANGELOG.md",
       "extra-files": ["lib/src/version.dart"],
