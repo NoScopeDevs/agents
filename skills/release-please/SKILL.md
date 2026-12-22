@@ -45,8 +45,8 @@ Every setup uses this layout, for one package or many:
   one config that lists several components.
 - Name the workflow `.github/workflows/release.yaml`, never
   `release-please.yaml`.
-- Title every Release PR `chore(<component>): vX.Y.Z`, such as
-  `chore(app): v1.2.0`. Set these on the package in each config
+- In a monorepo, title every Release PR `chore(<component>): vX.Y.Z`, such
+  as `chore(app): v1.2.0`. Set these on the package in each config
   (`${version}` has no `v`, so the pattern adds it):
 
 ```json
@@ -54,6 +54,20 @@ Every setup uses this layout, for one package or many:
 "pull-request-title-pattern": "chore(${component}): v${version}",
 "component-no-space": true
 ```
+
+- In a repo with one package, title it `chore: vX.Y.Z` and tag it `vX.Y.Z`.
+  Drop `component` and `component-no-space`, and keep the
+  `.github/release_please/<name>/` folder:
+
+```json
+"include-component-in-tag": false,
+"pull-request-title-pattern": "chore: v${version}"
+```
+
+`${component}` is empty when `include-component-in-tag` is `false`, so
+`chore(${component}): v${version}` gives `chore(): v0.1.0`. With that
+setting, write the name into the pattern (`chore(my_package): v${version}`)
+or leave the scope out.
 
 ## How it works
 
@@ -176,6 +190,26 @@ Without a starting point, the first Release PR lists every old `feat:` and
 Delete `bootstrap-sha` once the first Release PR is merged; it's ignored
 after that.
 
+The first release still needs a commit that shows up in the notes: its type
+must be in `changelog-sections`. With the template sections, `chore:` works
+and `ci:` doesn't.
+
+**Existing `CHANGELOG.md`.** release-please adds each entry above the first
+`## x.y.z` (or `### x.y.z`) header. A file without version headers gets the
+first entry above its preamble, and its `# Changelog` becomes
+`## Changelog`. When restarting at `0.1.0`, delete the old changelog or keep
+its version headers. To carry old release notes into the first entry, add
+them to the setup PR body before you squash-merge it:
+
+```text
+BEGIN_COMMIT_OVERRIDE
+feat: add artifact upload
+fix: handle missing build number
+END_COMMIT_OVERRIDE
+```
+
+Each line becomes a commit in the notes, in place of the PR title.
+
 ### 6. Check PR titles
 
 release-please silently skips a commit without a Conventional Commits type:
@@ -286,9 +320,10 @@ failure. Report every difference, not only the one in the error:
    the workflow paths.
 3. **Workflow name.** Rename `release-please.yaml` to `release.yaml` with
    `git mv`.
-4. **Release PR title.** Each config sets `component`,
-   `pull-request-title-pattern`, and `component-no-space` as in
-   [Required layout](#required-layout).
+4. **Release PR title.** Each config sets the title as in
+   [Required layout](#required-layout): `chore(${component})` in a monorepo,
+   `chore:` for a single package. A pattern with `${component}` next to
+   `"include-component-in-tag": false` gives `chore(): vX.Y.Z`.
 5. **Manifest.** A never-released package is left out of the manifest, with
    `initial-version` in its config. A `0.0.0` counts as a release, so a first
    release with only `fix:` commits would be `0.0.1`.
@@ -305,10 +340,23 @@ failure. Report every difference, not only the one in the error:
 
 - **No Release PR.** (1) Only `feat:`, `fix:`, and `deps:` are releasable.
   Read the squashed subjects on `main` (`git log --oneline`): a subject
-  without a type is ignored, so add the PR title check (step 6). (2) A stale
+  without a type is ignored, so add the PR title check (step 6). (2) For a
+  first release (empty manifest, `initial-version`), any type works if it's
+  in `changelog-sections`. A repo whose only new commit is `ci:` logs "No
+  user facing commits found"; land a `chore:` commit. (3) A stale
   `autorelease: pending` label on a merged PR makes release-please think a
-  release is in progress: remove it. (3) Re-run the `release` workflow from
+  release is in progress: remove it. (4) Re-run the `release` workflow from
   the Actions tab.
+- **Title is `chore(): vX.Y.Z`.** `${component}` is empty when
+  `include-component-in-tag` is `false`. Write the name into the pattern or
+  drop the scope ([Required layout](#required-layout)).
+- **Two Release PRs open.** Adding, removing, or renaming `component`
+  changes the release branch
+  (`release-please--branches--main--components--<name>` or
+  `release-please--branches--main`). release-please finds its open PR by
+  branch, so it orphans the old one and opens another. On the old PR, remove
+  `autorelease: pending`, close it, and delete its branch. Without
+  `component`, `dart` and `node` use the package name for the branch.
 - **Permission error.** The workflow needs `contents`, `issues`, and
   `pull-requests: write`, and step 4 must be enabled.
 - **Checks or publish workflow never start.** Set `RELEASE_PLEASE_TOKEN` to a
@@ -318,7 +366,14 @@ failure. Report every difference, not only the one in the error:
 - **Wrong version in manifest.** Edit the component's `manifest.json` and
   commit; it is the source of truth. Don't edit it for any other reason.
 - **Release PR merged, no tag.** Re-run the `release` workflow on `main`; it
-  finds the merged Release PR and tags it.
+  finds the merged Release PR and tags it. It reads the version from the
+  merged PR's title with the current pattern, so a title that doesn't match
+  creates no tag ("Bad pull request title"). Rename the PR to match and
+  re-run.
+- **Changed title pattern.** release-please rewrites an open Release PR only
+  when its release notes change, so the old title stays. Before merging,
+  rename the PR (`gh pr edit <number> --title "chore: v0.1.0"`) or land a
+  commit that shows up in the notes.
 
 ## Guardrails
 
